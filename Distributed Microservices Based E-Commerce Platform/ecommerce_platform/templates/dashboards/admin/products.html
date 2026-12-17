@@ -1,0 +1,38 @@
+{% extends "dashboards/admin/base.html" %}
+{% block title %}Product Management{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-box"></i> Product Management</h2>
+    </div>
+    
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <div class="product-image">
+                {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+                {% else %}
+                <span class="placeholder">No Image</span>
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <h3>{{ product.product_name }}</h3>
+                <span class="product-gender">{{ product.gender }}</span>
+                <span class="product-price">₹{{ product.price }}</span>
+                <span class="product-sku">{{ product.brand|default:'SKU:'|add:product.id }}</span>
+            </div>
+            <div class="product-actions">
+                <button class="btn-edit"><i class="fi-edit"></i> Edit</button>
+                <button class="btn-delete"><i class="fi-trash"></i> Delete</button>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-products">
+            <p>No products found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

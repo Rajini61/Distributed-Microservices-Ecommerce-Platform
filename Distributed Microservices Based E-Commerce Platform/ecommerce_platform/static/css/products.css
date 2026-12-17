@@ -1,0 +1,32 @@
+body{
+    background: #bd1b1b;
+}
+h1{
+    color: #b082c5;
+}
+
+/* Sidebar accordion links hover effect */
+.accordion-content a:hover {
+    background-color: #e8f0fe;
+    color: #1d4ed8;
+    border-radius: 4px;
+}
+
+/* Active sidebar link styling */
+.accordion-content a.active {
+    background-color: #dce5f5;
+    color: #2454e8;
+    font-weight: 500;
+}
+
+/* Make sidebar responsive */
+@media (max-width: 768px) {
+    .product-filters .accordion-section {
+        margin-bottom: 1rem;
+    }
+    
+    .accordion-content a {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid #dce5f5;
+    }
+}

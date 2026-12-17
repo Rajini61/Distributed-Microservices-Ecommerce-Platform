@@ -1,0 +1,471 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms & Conditions – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <link href="{% static 'css/terms.css' %}?v=2" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="{% url 'home' %}">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="brand__logo">
+        <span class="brand__name">ShopZen</span>
+      </a>
+      <nav class="main-nav">
+        <ul class="nav-links">
+          <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+          <li><a href="{% url 'product_listing' %}" class="{% if request.resolver_match.url_name == 'product_listing' %}active{% endif %}">Products</a></li>
+          <li><a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
+          <li><a href="{% url 'terms' %}" class="{% if request.resolver_match.url_name == 'terms' %}active{% endif %}">Terms</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="{% url 'login' %}" class="btn btn--ghost">Login</a>
+        <a href="{% url 'register' %}" class="btn btn--primary">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="terms-main">
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1>Terms & Conditions</h1>
+        <p>Please read these terms carefully before using ShopZen.</p>
+        <p class="hero-last-updated">Last Updated: 05 November 2026</p>
+        <a href="{% url 'product_listing' %}" class="btn btn--primary">Explore Products</a>
+      </div>
+      <div class="hero-image">
+        <div class="placeholder-image">
+          <span class="material-symbols-outlined" style="font-size: 80px; color: var(--primary);">gavel</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table of Contents (desktop) -->
+    <aside class="toc-section">
+      <div class="toc-header">
+        <h2>Quick Navigation</h2>
+      </div>
+      <nav class="toc-nav">
+        <ul>
+          <li><a href="#introduction">Introduction</a></li>
+          <li><a href="#acceptance">Acceptance of Terms</a></li>
+          <li><a href="#user-accounts">User Accounts</a></li>
+          <li><a href="#customer-responsibilities">Customer Responsibilities</a></li>
+          <li><a href="#vendor-responsibilities">Vendor Responsibilities</a></li>
+          <li><a href="#admin-responsibilities">Admin Responsibilities</a></li>
+          <li><a href="#products-pricing">Products and Pricing</a></li>
+          <li><a href="#orders-payments">Orders and Payments</a></li>
+          <li><a href="#shipping-delivery">Shipping and Delivery</a></li>
+          <li><a href="#cancellation-returns">Cancellation, Returns and Refunds</a></li>
+          <li><a href="#prohibited-activities">Prohibited Activities</a></li>
+          <li><a href="#intellectual-property">Intellectual Property</a></li>
+          <li><a href="#account-suspension">Account Suspension and Termination</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Terms Content -->
+    <section class="terms-content">
+
+      <!-- Section 1: Introduction -->
+      <section id="introduction" class="policy-section">
+        <div class="section-header">
+          <h2>1. Introduction</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            These Terms and Conditions ("Terms") govern your use of the ShopZen e-commerce platform ("Platform"), whether as a customer, vendor, or administrator. By accessing or using the Platform, you agree to be bound by these Terms. If you disagree with any part of these Terms, you may not access or use the Platform.
+          </p>
+          <p>
+            The Platform is a distributed microservices-based e-commerce system that connects customers, vendors, and administrators for the purpose of buying and selling products and services online. These Terms apply to all users of the Platform.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 2: Acceptance of Terms -->
+      <section id="acceptance" class="policy-section">
+        <div class="section-header">
+          <h2>2. Acceptance of Terms</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            By visiting, browsing, or using the Platform in any manner, you accept these Terms and agree to comply with them. These Terms apply to all visitors, users, and others who access or use the Platform.
+          </p>
+          <p>
+            These Terms incorporate our Privacy Policy, which also governs the use of the Platform and informs the manner in which we collect, use, and disclose information. Please review the Privacy Policy separately.
+          </p>
+          <p>
+            ShopZen reserves the right to modify these Terms at any time. Your continued use of the Platform after any modification of these Terms constitutes your acceptance of the modified Terms. We encourage you to review these Terms periodically for any changes.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 3: User Accounts -->
+      <section id="user-accounts" class="policy-section">
+        <div class="section-header">
+          <h2>3. User Accounts</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            When you create an account on the Platform, you must provide accurate, complete, and current information. You are solely responsible for:
+          </p>
+          <ul>
+            <li>
+              <strong>Maintaining the security</strong> of your account and password. You must not share your login credentials with any third party.
+            </li>
+            <li>
+              <strong>Providing accurate information</strong> during registration and keeping it up to date.
+            </li>
+            <li>
+              <strong>Notifying ShopZen immediately</strong> of any suspected or actual unauthorized access to your account or any breach of security.
+            </li>
+          </ul>
+          <p>
+            You are solely responsible for any activities that occur under your account. ShopZen will not be liable for any losses incurred due to failure to secure your account credentials.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 4: Customer Responsibilities -->
+      <section id="customer-responsibilities" class="policy-section">
+        <div class="section-header">
+          <h2>4. Customer Responsibilities</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            As a customer using the Platform, you agree to:
+          </p>
+          <ul>
+            <li>
+              <strong>Provide accurate delivery and contact information</strong> when placing orders.
+            </li>
+            <li>
+              <strong>Review product details, descriptions, prices, and availability</strong> before purchasing.
+            </li>
+            <li>
+              <strong>Make payments</strong> using the payment methods supported on the Platform.
+            </li>
+            <li>
+              <strong>Follow applicable return and cancellation policies</strong> as may be posted on the Platform from time to time.
+            </li>
+            <li>
+              <strong>Not misuse the Platform</strong> by placing fraudulent orders, attempting unauthorized transactions, or engaging in any other improper activity.
+            </li>
+          </ul>
+          <p>
+            ShopZen reserves the right to decline any order and to limit or prohibit quantities of any product for any reason.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 5: Vendor Responsibilities -->
+      <section id="vendor-responsibilities" class="policy-section">
+        <div class="section-header">
+          <h2>5. Vendor Responsibilities</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            As a vendor on the Platform, you agree to:
+          </p>
+          <ul>
+            <li>
+              <strong>Provide accurate business information</strong> during the registration process, including business name, type, and contact details.
+            </li>
+            <li>
+              <strong>Upload genuine product details and images</strong> that accurately represent the products you are selling.
+            </li>
+            <li>
+              <strong>Maintain accurate product prices</strong> and stock quantities. Update inventory levels promptly as products are sold.
+            </li>
+            <li>
+              <strong>Process orders responsibly</strong> within reasonable timeframes and coordinate with delivery partners.
+            </li>
+            <li>
+              <strong>Follow all applicable Platform policies and laws</strong> governing vendor conduct, product listings, and marketplace operations.
+            </li>
+          </ul>
+          <p>
+            ShopZen may suspend or terminate vendor accounts that violate these responsibilities or any other applicable agreements.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 6: Admin Responsibilities -->
+      <section id="admin-responsibilities" class="policy-section">
+        <div class="section-header">
+          <h2>6. Admin Responsibilities</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            Administrators of the ShopZen Platform have overall authority and responsibility for managing the system. Admin responsibilities include:
+          </p>
+          <ul>
+            <li>
+              <strong>Managing customer accounts</strong>, including verification, suspension, and termination as necessary.
+            </li>
+            <li>
+              <strong>Approving or rejecting vendor applications</strong> and monitoring vendor compliance with Platform policies.
+            </li>
+            <li>
+              <strong>Product moderation</strong>, including reviewing product listings, pricing, and descriptions for accuracy and compliance.
+            </li>
+            <li>
+              <strong>Order monitoring</strong> to ensure proper fulfillment and address any issues or disputes.
+            </li>
+            <li>
+              <strong>Enforcing Terms of Service</strong> and taking appropriate action against users who violate Platform rules.
+            </li>
+            <li>
+              <strong>Platform operations management</strong>, including system configuration, performance optimization, and feature implementation.
+            </li>
+          </ul>
+          <p>
+            Administrators act on behalf of ShopZen and must make decisions in the best interest of the Platform and its users, within the scope of their authorized permissions and applicable laws.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 7: Products and Pricing -->
+      <section id="products-pricing" class="policy-section">
+        <div class="section-header">
+          <h2>7. Products and Pricing</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            The following applies to products and pricing on the Platform:
+          </p>
+          <ul>
+            <li>
+              <strong>Product descriptions and prices</strong> are provided by vendors or the platform. While we strive for accuracy, we do not guarantee that all product descriptions, prices, or availability information is error-free or up-to-date.
+            </li>
+            <li>
+              <strong>Product availability</strong> may change without notice. Products may be discontinued or removed from the Platform at any time.
+            </li>
+            <li>
+              <strong>Pricing and product information should be verified</strong> before placing an order. The price displayed at the time of order placement will be the final price.
+            </li>
+            <li>
+              <strong>Correct errors</strong> through the appropriate platform processes if you identify incorrect pricing or product information.
+            </li>
+          </ul>
+          <p>
+            ShopZen does not warrant that product prices or availability will remain constant or that errors will be corrected.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 8: Orders and Payments -->
+      <section id="orders-payments" class="policy-section">
+        <div class="section-header">
+          <h2>8. Orders and Payments</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            The following applies to orders and payments on the Platform:
+          </p>
+          <ul>
+            <li>
+              <strong>Orders are subject to product availability</strong> and confirmation. ShopZen reserves the right to decline any order or limit quantities for any reason.
+            </li>
+            <li>
+              <strong>Customers must complete payment</strong> using the payment methods supported on the Platform at the time of purchase.
+            </li>
+            <li>
+              <strong>Payment processing may involve third-party payment providers.</strong> ShopZen is not responsible for the policies, practices, or actions of third-party payment providers.
+            </li>
+            <li>
+              <strong>Do not claim that specific payment methods are supported</strong> unless they are actually integrated into the Platform. Customers should refer to the checkout page for available payment options.
+            </li>
+          </ul>
+          <p>
+            ShopZen may require additional verification for certain orders, particularly high-value or international orders, to prevent fraud and ensure transaction security.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 9: Shipping and Delivery -->
+      <section id="shipping-delivery" class="policy-section">
+        <div class="section-header">
+          <h2>9. Shipping and Delivery</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            The following applies to shipping and delivery on the Platform:
+          </p>
+          <ul>
+            <li>
+              <strong>Order processing</strong> times may vary depending on product availability, vendor location, and other factors.
+            </li>
+            <li>
+              <strong>Delivery timelines</strong> are estimates and may be affected by factors including but not limited to destination, carrier, customs, weather conditions, and other unforeseen circumstances.
+            </li>
+            <li>
+              <strong>Shipping details</strong> such as carrier, tracking numbers, and delivery addresses will be provided to customers once orders are processed.
+            </li>
+            <li>
+              <strong>Possible delivery delays</strong> may occur due to circumstances beyond ShopZen's control, including but not limited to customs clearance, strikes, natural disasters, or other logistical issues.
+            </li>
+          </ul>
+          <p>
+            ShopZen does not guarantee specific delivery times and is not liable for delays caused by third-party carriers or external factors.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 10: Cancellation, Returns and Refunds -->
+      <section id="cancellation-returns" class="policy-section">
+        <div class="section-header">
+          <h2>10. Cancellation, Returns and Refunds</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            The following applies to cancellation, returns, and refunds on the Platform:
+          </p>
+          <p>
+            Cancellation, return, and refund requests are subject to the Platform's applicable policies and may vary depending on the type of product, vendor policies, and applicable laws. ShopZen does not invent specific return periods or refund guarantees. Customers should refer to the individual product pages and vendor policies for applicable return and refund conditions.
+          </p>
+          <p>
+            Where return or refund policies exist, they will be made available on the Platform at the time of purchase or through the customer's account dashboard. For specific questions, contact the ShopZen support team.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 11: Prohibited Activities -->
+      <section id="prohibited-activities" class="policy-section">
+        <div class="section-header">
+          <h2>11. Prohibited Activities</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            Users must not, under any circumstances:
+          </p>
+          <ul>
+            <li>
+              <strong>Provide false information</strong> during registration, order placement, or any other interaction with the Platform.
+            </li>
+            <li>
+              <strong>Attempt unauthorized access</strong> to the Platform, including attempting to bypass security measures or gain access to areas of the Platform not intended for your account.
+            </li>
+            <li>
+              <strong>Upload harmful content</strong> including but not limited to viruses, malware, or other destructive code.
+            </li>
+            <li>
+              <strong>Commit fraudulent transactions</strong> including using stolen payment methods, chargebacks not justified by genuine disputes, or any other form of fraud.
+            </li>
+            <li>
+              <strong>Disrupt Platform operations</strong> including Denial of Service attacks, automated scraping, or any action that interferes with the normal functioning of the Platform.
+            </li>
+            <li>
+              <strong>Misuse other users' information</strong> including harvesting, collecting, or using personal data belonging to other users without authorization.
+            </li>
+          </ul>
+          <p>
+            ShopZen may suspend or terminate user accounts that engage in any of the prohibited activities above, and may report such activities to relevant authorities as appropriate.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 12: Intellectual Property -->
+      <section id="intellectual-property" class="policy-section">
+        <div class="section-header">
+          <h2>12. Intellectual Property</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            The following applies to intellectual property on the Platform:
+          </p>
+          <ul>
+            <li>
+              <strong>ShopZen branding, logo, website design, and platform materials</strong> are the property of ShopZen and are protected by applicable intellectual property laws.
+            </li>
+            <li>
+              <strong>Vendor product content</strong>, including product names, descriptions, and images, are the property of the respective vendors or their licensors.
+            </li>
+            <li>
+              <strong>Users retain rights</strong> to any original content they submit to the Platform, subject to ShopZen's rights to use, display, and distribute such content as necessary to operate the Platform.
+            </li>
+          </ul>
+          <p>
+            Unauthorized use of ShopZen's intellectual property, or of vendor content, may violate applicable laws and could result in account termination and/or legal action.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 13: Account Suspension and Termination -->
+      <section id="account-suspension" class="policy-section">
+        <div class="section-header">
+          <h2>13. Account Suspension and Termination</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen may suspend or terminate user accounts at any time, without notice, for any reason or no reason, including but not limited to:
+          </p>
+          <ul>
+            <li>
+              Violation of these Terms or any other applicable agreements.
+            </li>
+            <li>
+              Suspicious or fraudulent activity.
+            </li>
+            <li>
+              Violation of applicable laws or regulations.
+            </li>
+            <li>
+              Request by the user.
+            </li>
+            <li>
+              System security concerns.
+            </li>
+          </ul>
+          <p>
+            ShopZen may also limit the functionality of accounts, restrict access to certain features, or modify user privileges at its discretion. Termination of an account may result in the loss of access to order history, saved preferences, and other account-associated data. ShopZen will not be liable for any losses incurred as a result of account suspension or termination.
+          </p>
+        </div>
+      </section>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+    >
+
+</body>
+</html>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="footer__logo">
+        <span>ShopZen</span>
+      </div>
+      <nav class="footer-nav">
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}">Store</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'terms' %}">Terms & Conditions</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+        </ul>
+      </nav>
+      <div class="footer-legal">
+        <a href="#">Revision History</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-copyright">
+        <p>&copy; 2026 ShopZen. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Orders - ShopZen</title>
+</head>
+<body>
+
+    <h1>ShopZen - Orders List</h1>
+
+    <a href="{% url 'order_create' %}">Add New Order</a>
+
+    <br><br>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Product ID</th>
+                <th>User ID</th>
+                <th>Order Status</th>
+                <th>Quantity</th>
+                <th>Product Name</th>
+                <th>Product Review</th>
+                <th>Product Image</th>
+                <th>Cart ID</th>
+                <th>Cart Status</th>
+                <th>About</th>
+                <th>Rating</th>
+                <th>Help</th>
+                <th>Contact Us</th>
+                <th>Created At</th>
+                <th>Updated At</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.order_id }}</td>
+                <td>{{ order.product_id_id }}</td>
+                <td>{{ order.user_id_id }}</td>
+                <td>{{ order.order_status }}</td>
+                <td>{{ order.quantity }}</td>
+                <td>{{ order.product_name }}</td>
+                <td>{{ order.product_review }}</td>
+
+                <td>
+                    {% if order.product_image %}
+                        <img src="{{ order.product_image.url }}"
+                             width="80" height="80">
+                    {% else %}
+                        No Image
+                    {% endif %}
+                </td>
+
+                <td>{{ order.cart_id }}</td>
+                <td>{{ order.cart_status }}</td>
+                <td>{{ order.about }}</td>
+                <td>{{ order.rating }}</td>
+                <td>{{ order.help }}</td>
+                <td>{{ order.contact_us }}</td>
+                <td>{{ order.created_at }}</td>
+                <td>{{ order.updated_at }}</td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="16">No orders available.</td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</body>
+</html>
+

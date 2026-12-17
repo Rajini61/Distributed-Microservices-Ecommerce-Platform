@@ -1,0 +1,1170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="shell-type" content="web_standard" />
+  <title>ShopZen – Fashion</title>
+
+  <!-- Fonts & icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind (CDN) + theme config & interactions -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="{% static 'js/home.js' %}?v=2"></script>
+
+  <!-- Custom styles -->
+  <link href="{% static 'css/home.css' %}?v=2" rel="stylesheet" />
+  <!-- ShopZen footer theme -->
+  <style>
+    .sz-footer {
+      background: #eaf0fc;
+      color: #526581;
+      border-top: 1px solid #dce5f5;
+      margin-top: 3rem;
+    }
+    .sz-footer__inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 3rem 2rem 1.5rem;
+    }
+    .sz-footer__grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2rem 2.5rem;
+    }
+    .sz-footer__brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+      text-decoration: none;
+    }
+    .sz-footer__brand-link img {
+      width: 2rem;
+      height: 2rem;
+      object-fit: contain;
+      border-radius: 0.45rem;
+    }
+    .sz-footer__brand-link span {
+      color: #172b4d;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+    .sz-footer__brand p {
+      margin: 0;
+      max-width: 32ch;
+      color: #526581;
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+    .sz-footer__col h3 {
+      margin: 0 0 0.85rem;
+      color: #172b4d;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .sz-footer__col ul {
+      display: grid;
+      gap: 0.55rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .sz-footer__col a {
+      color: #526581;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .sz-footer__col a:hover,
+    .sz-footer__col a:focus-visible {
+      color: #2454e8;
+      text-decoration: underline;
+    }
+    .sz-footer__bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #dce5f5;
+      color: #526581;
+      font-size: 0.8rem;
+    }
+    .sz-footer__bottom p { margin: 0; }
+    @media (max-width: 1024px) {
+      .sz-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .sz-footer__inner { padding: 2.25rem 1.25rem 1.25rem; }
+      .sz-footer__grid { grid-template-columns: 1fr; gap: 1.75rem; }
+      .sz-footer__bottom { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+
+
+  <!-- Cart + wishlist drawers -->
+  <style>
+    body.cart-open,
+    body.wishlist-open { overflow: hidden; }
+
+    /* Hidden drawers must not be reachable by keyboard. */
+    #cart-drawer,
+    #wishlist-drawer {
+      visibility: hidden;
+      transition: visibility 0s linear 260ms;
+    }
+    #cart-drawer.is-open,
+    #wishlist-drawer.is-open {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    [data-cart-overlay],
+    [data-wishlist-overlay] {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 220ms ease, visibility 220ms ease;
+    }
+    #cart-drawer.is-open [data-cart-overlay],
+    #wishlist-drawer.is-open [data-wishlist-overlay] {
+      opacity: 1;
+      visibility: visible;
+    }
+    #cart-drawer.is-open [data-cart-overlay],
+    #wishlist-drawer.is-open [data-wishlist-overlay] {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    [data-cart-panel],
+    [data-wishlist-panel] {
+      transform: translateX(100%);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #cart-drawer.is-open [data-cart-panel],
+    #wishlist-drawer.is-open [data-wishlist-panel] { transform: translateX(0); }
+
+    [data-cart-open].cart-pulse { animation: cart-pulse 480ms ease; }
+    @keyframes cart-pulse {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.18); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(29, 78, 216, 0); }
+    }
+
+    [data-wishlist-toggle] { transition: transform 160ms ease, color 160ms ease; }
+    [data-wishlist-toggle].is-saved,
+    [data-wishlist-toggle].is-saved:hover { color: #ba1a1a; }
+    [data-wishlist-toggle].is-saved .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+    [data-wishlist-toggle].wishlist-pop { animation: wishlist-pop 320ms ease; }
+    @keyframes wishlist-pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-cart-overlay],
+      [data-cart-panel],
+      [data-wishlist-overlay],
+      [data-wishlist-panel] { transition: none; }
+      [data-cart-open].cart-pulse,
+      [data-wishlist-toggle].wishlist-pop { animation: none; }
+    }
+  </style>
+</head>
+
+<body class="bg-background font-body-md text-on-surface antialiased">
+
+    {% if messages %}
+      <div class="max-w-[1440px] mx-auto px-margin pt-space-md">
+        {% for message in messages %}
+          <div role="alert"
+               class="rounded-lg px-space-md py-space-sm mb-space-sm font-label-md text-label-md {% if message.tags == 'error' %}bg-error-container text-on-error-container{% else %}bg-primary-container text-on-primary-container{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Main bar: logo, search, actions -->
+    <div class="h-20 max-w-[1440px] mx-auto px-margin flex items-center justify-between gap-space-lg">
+      <div class="flex items-center gap-space-md shrink-0">
+        <img alt="ShopZen Brand Logo" class="h-8 w-auto object-contain"
+             src="{% static 'image/shopzen-logo.jpeg' %}" />
+        <a class="font-headline-md text-headline-md text-primary tracking-tight hover:text-primary-container transition-colors" data-path="storefront-home" href="{% url 'home' %}" aria-label="ShopZen home">ShopZen</a>
+      </div>
+
+      <!-- Search -->
+      <form id="product-search-form" class="flex-1 max-w-2xl" role="search" action="{% url 'product_listing' %}" method="get">
+        <div class="relative flex items-center bg-surface-container-low rounded-lg p-space-xs">
+          <div class="relative">
+            <label class="sr-only" for="search-category">Product category</label>
+            <select id="search-category" name="category" aria-label="Category Selection"
+                    class="bg-transparent text-on-surface-variant font-label-sm text-label-sm pr-space-md pl-space-sm py-space-xs appearance-none cursor-pointer focus:outline-none">
+              <option value="">Fashion</option>
+              <option value="sale">Deals</option>
+              <option value="new-arrivals">New Arrivals</option>
+            </select>
+          </div>
+          <label class="sr-only" for="product-search-input">Search products</label>
+          <input id="product-search-input" name="q" class="w-full bg-transparent px-space-md py-space-xs font-body-md text-body-md text-on-surface placeholder-on-surface-variant focus:outline-none"
+                 placeholder="Search fashion, brands, or styles..." type="search" autocomplete="off" />
+          <div class="flex items-center gap-space-xs pr-space-xs">
+            <span class="hidden lg:inline-flex items-center px-space-xs py-0.5 bg-surface-container font-label-xs text-label-xs text-on-surface-variant rounded">⌘K</span>
+            <button type="submit" aria-label="Search products" class="p-space-xs bg-primary text-on-primary rounded-lg flex items-center justify-center hover:bg-primary-container transition-colors">
+              <span class="material-symbols-outlined text-base leading-none">search</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Wishlist, cart, profile -->
+      <div class="flex items-center gap-space-md shrink-0">
+        <button type="button"
+                class="relative p-space-sm text-on-surface-variant hover:text-on-surface transition-colors flex items-center"
+                data-wishlist-open
+                aria-label="Open wishlist, 0 items"
+                aria-haspopup="dialog">
+          <span class="material-symbols-outlined text-xl">favorite</span>
+          <span class="absolute top-1 right-1 min-w-4 h-4 px-1 bg-tertiary-container text-on-tertiary-container font-label-xs text-label-xs rounded-full flex items-center justify-center font-bold hidden"
+                data-wishlist-count
+                data-hide-empty>0</span>
+        </button>
+
+        <button type="button"
+                class="relative flex items-center gap-space-xs px-space-md py-space-sm bg-surface-container text-on-surface rounded-lg hover:bg-surface-container-high transition-colors"
+                data-cart-open
+                aria-label="Open cart, 0 items"
+                aria-haspopup="dialog">
+          <span class="material-symbols-outlined text-xl text-primary">shopping_cart</span>
+          <span class="font-label-md text-label-md font-semibold" data-cart-total>₹0.00</span>
+          <span class="w-5 h-5 bg-primary text-on-primary font-label-xs text-label-xs rounded-full flex items-center justify-center font-bold hidden"
+                data-cart-count
+                data-hide-empty>0</span>
+        </button>
+
+        <a class="flex items-center gap-space-xs pl-space-xs"
+           href="{% if request.session.user_id %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}">
+          {% if request.session.user_id %}
+            <span class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold">
+              {{ request.session.user_name|slice:":1"|upper }}
+            </span>
+          {% else %}
+            <span class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-base">person</span>
+            </span>
+          {% endif %}
+          <div class="hidden xl:block">
+            {% if request.session.user_id %}
+              <span class="block font-label-xs text-label-xs text-on-surface-variant leading-tight">Signed in as</span>
+              <span class="block font-label-sm text-label-sm text-on-surface font-semibold leading-tight">{{ request.session.user_name }}</span>
+            {% else %}
+              <span class="block font-label-xs text-label-xs text-on-surface-variant leading-tight">Welcome</span>
+              <span class="block font-label-sm text-label-sm text-on-surface font-semibold leading-tight">Sign in</span>
+            {% endif %}
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-base">{% if request.session.user_id %}account_circle{% else %}login{% endif %}</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Category Navigation -->
+    <div class="bg-surface-container-lowest shadow-[0_1px_4px_rgba(0,0,0,0.03)] border-b border-outline-variant/50">
+      <div class="max-w-[1440px] mx-auto px-margin">
+        <nav class="flex items-center gap-2 overflow-x-auto py-2.5 scrollbar-none" aria-label="Fashion categories">
+          <a class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-primary text-on-primary shadow-sm hover:bg-primary-dark transition-all" href="{% url 'product_listing' %}">All Clothing</a>
+          <!-- Men Mega Menu -->
+          <div class="relative group">
+            <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="/product-listing/?category=men" id="men-trigger" aria-haspopup="true" aria-expanded="false" onclick="return toggleMenMega(event)">Men</a>
+            <div class="men-mega fixed top-full left-0 w-full max-w-[1440px] mt-2 z-50 hidden group-hover:block group-visible:block transition-all duration-200 rounded-lg bg-surface shadow-md overflow-hidden" aria-label="Men's mega menu">
+              <div class="max-w-[1440px] mx-auto px-4 py-6 space-y-8">
+                <!-- Topwear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Topwear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Shirts">Shirts</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=T-Shirts">T-Shirts</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Polos">Polos</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Casual Shirts">Casual Shirts</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Formal Shirts">Formal Shirts</a></li>
+                  </ul>
+                </div>
+                <!-- Bottomwear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Bottomwear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Jeans">Jeans</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Trousers">Trousers</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Shorts">Shorts</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Track Pants">Track Pants</a></li>
+                  </ul>
+                </div>
+                <!-- Indian & Traditional Wear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Indian & Traditional Wear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Kurtas">Kurtas</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Ethnic Wear">Ethnic Wear</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Traditional Wear">Traditional Wear</a></li>
+                  </ul>
+                </div>
+                <!-- Winter Wear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Winter Wear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Jackets">Jackets</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Hoodies">Hoodies</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Sweatshirts">Sweatshirts</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Sweaters">Sweaters</a></li>
+                  </ul>
+                </div>
+                <!-- Sports & Active Wear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Sports & Active Wear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Sports Clothing">Sports Clothing</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=men&type=Activewear">Activewear</a></li>
+                  </ul>
+                </div>
+              </div>
+              <!-- Close button -->
+              <div class="pt-4 flex justify-end">
+                <button class="text-sm text-primary hover:text-primary-dark transition-colors" aria-label="Close men's menu">Close</button>
+              </div>
+            </div>
+          </div>
+          <!-- Women Mega Menu -->
+          <div class="relative group">
+            <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="/product-listing/?category=women" id="women-trigger" aria-haspopup="true" aria-expanded="false" onclick="return toggleWomenMega(event)">Women</a>
+            <div class="women-mega fixed top-full left-0 w-full max-w-[1440px] mt-2 z-50 hidden group-hover:block group-visible:block transition-all duration-200 rounded-lg bg-surface shadow-md overflow-hidden" aria-label="Women's mega menu">
+              <div class="max-w-[1440px] mx-auto px-4 py-6 space-y-8">
+                <!-- Indian & Ethnic Wear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Indian & Ethnic Wear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Kurtis">Kurtis</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Kurtas">Kurtas</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Sarees">Sarees</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Dresses">Dresses</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Ethnic Wear">Ethnic Wear</a></li>
+                  </ul>
+                </div>
+                <!-- Western Wear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Western Wear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Tops">Tops</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=T-Shirts">T-Shirts</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Jeans">Jeans</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Trousers">Trousers</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Dresses">Dresses</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Skirts">Skirts</a></li>
+                  </ul>
+                </div>
+                <!-- Bottomwear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Bottomwear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Leggings">Leggings</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Pants">Pants</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Palazzos">Palazzos</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Shorts">Shorts</a></li>
+                  </ul>
+                </div>
+                <!-- Winter Wear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Winter Wear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Jackets">Jackets</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Sweaters">Sweaters</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Sweatshirts">Sweatshirts</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Hoodies">Hoodies</a></li>
+                  </ul>
+                </div>
+                <!-- Sports & Active Wear Column -->
+                <div>
+                  <h3 class="text-xs text-primary font-semibold uppercase tracking-wider mb-4">Sports & Active Wear</h3>
+                  <ul class="space-y-2">
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Sports Clothing">Sports Clothing</a></li>
+                    <li><a class="text-sm text-on-surface hover:text-primary transition-colors" href="{% url 'product_listing' %}?category=women&type=Activewear">Activewear</a></li>
+                  </ul>
+                </div>
+              </div>
+              <!-- Close button -->
+              <div class="pt-4 flex justify-end">
+                <button class="text-sm text-primary hover:text-primary-dark transition-colors" aria-label="Close women's menu">Close</button>
+              </div>
+            </div>
+          </div>
+          <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="{% url 'product_listing' %}?category=western-wear">Western Wear</a>
+          <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="{% url 'product_listing' %}?category=ethnic-wear">Ethnic Wear</a>
+          <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="{% url 'product_listing' %}?category=casual-wear">Casual Wear</a>
+          <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="{% url 'product_listing' %}?category=formal-wear">Formal Wear</a>
+          <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="{% url 'product_listing' %}?category=traditional-wear">Traditional Wear</a>
+          <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="{% url 'product_listing' %}?category=new-arrivals">New Arrivals</a>
+          <a class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap bg-surface-container-lowest text-on-surface border border-outline-variant/60 hover:border-primary hover:text-primary transition-all" href="{% url 'product_listing' %}?category=sale">Sale</a>
+        </nav>
+      </div>
+    </div>
+    <div style="display: none;">
+      <div class="max-w-[1440px] mx-auto px-margin">
+        <nav class="flex items-center gap-space-lg overflow-x-auto py-space-sm" data-active-classes="text-primary font-semibold">
+          <a class="text-primary font-semibold font-label-md text-label-md shrink-0 transition-colors flex items-center gap-1 hover:text-primary-container" data-path="fashion" href="#trending-fashion">
+            <span class="material-symbols-outlined text-base">checkroom</span>Fashion
+          </a>
+          <a class="text-error font-semibold font-label-md text-label-md shrink-0 transition-colors flex items-center gap-1 hover:text-on-error-container" data-path="deals-of-the-day" href="#deals-of-the-day">
+            <span class="material-symbols-outlined text-base">local_fire_department</span>Deals of the Day
+          </a>
+          <a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors" data-path="new-arrivals" href="#new-arrivals">New Arrivals</a>
+          <a class="text-on-surface-variant hover:text-on-surface font-label-md text-label-md shrink-0 transition-colors ml-auto hidden lg:inline-block" data-path="customer-service" href="#customer-support">Customer Support</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="w-full bg-background min-h-screen">
+    <div id="search-status" class="max-w-[1440px] mx-auto px-margin w-full pt-4" hidden>
+      <div class="flex items-center justify-between gap-space-sm bg-surface-container-low border border-outline-variant/60 rounded-xl px-space-md py-space-xs">
+        <span class="font-body-sm text-body-sm text-on-surface-variant">
+          Showing <strong id="search-visible-count" class="text-on-surface">{{ home_product_count }}</strong> product(s) for “<strong id="search-query" class="text-on-surface"></strong>”
+        </span>
+        <button type="button" class="font-label-sm text-label-sm text-primary font-semibold hover:underline" data-clear-search>
+          Clear
+        </button>
+      </div>
+    </div>
+    <div id="products" class="max-w-[1440px] mx-auto px-margin w-full pt-4 hidden" role="status" aria-live="polite">
+      <div class="rounded-xl border border-outline-variant/60 bg-surface px-space-md py-4 text-center">
+        <p class="font-headline-sm text-headline-sm font-bold text-on-surface">No products found</p>
+        <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">Nothing matched “<span id="search-empty-term"></span>”.</p>
+        <button type="button" class="mt-3 px-4 py-2 rounded-lg bg-primary text-on-primary font-label-md font-semibold hover:bg-primary-container transition-colors" data-clear-search>
+          Clear search
+        </button>
+      </div>
+    </div>
+    <div class="flex flex-col w-full">
+
+      <!-- Catalog sync status pill -->
+      <div class="max-w-[1440px] mx-auto px-margin w-full pt-4 pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-space-sm bg-surface-container px-space-md py-space-xs rounded-xl shadow-sm">
+          <div class="flex items-center gap-space-sm">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+            </span>
+            <span class="font-label-xs text-label-xs text-on-surface uppercase tracking-wider font-semibold">Catalog Service: Synced</span>
+            <span class="font-body-sm text-body-sm text-on-surface-variant hidden md:inline">• Edge replication index: 99.98% valid across 14 zones</span>
+          </div>
+          <div class="flex items-center gap-space-md font-label-xs text-label-xs text-on-surface-variant">
+            <span>Curated for: <strong class="text-on-surface font-semibold">{% if request.session.user_id %}{{ request.session.user_name }}{% else %}Guest{% endif %}</strong></span>
+            <span class="bg-surface-container-lowest text-primary px-space-sm py-0.5 rounded-full font-bold shadow-sm">Flash Drops Live</span>
+          </div>
+        </div>
+      </div>
+      <!-- SECTION 1: Hero banner -->
+      <section class="max-w-[1440px] mx-auto px-margin w-full py-space-md">
+        <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-inverse-surface text-on-primary shadow-xl p-space-lg lg:p-space-xl min-h-[460px] flex flex-col justify-between">
+
+          <!-- Decorative shapes -->
+          <div class="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-primary-container/20 blur-3xl pointer-events-none"></div>
+          <div class="absolute right-1/3 -bottom-16 w-80 h-80 rounded-full bg-primary-fixed-dim/10 blur-2xl pointer-events-none"></div>
+
+          <!-- Top row: badges + countdown -->
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-space-md">
+            <div class="flex items-center gap-space-sm">
+              <span class="inline-flex items-center gap-1.5 px-space-md py-1 bg-tertiary-fixed text-on-tertiary-fixed rounded-full font-label-xs text-label-xs uppercase tracking-wider shadow-sm font-bold">
+                <span class="material-symbols-outlined text-sm">bolt</span>
+                Flash Sale • Up to 40% OFF
+              </span>
+              <span class="inline-flex items-center px-space-sm py-1 bg-surface-container-lowest/15 backdrop-blur-md rounded-full font-label-xs text-label-xs text-on-primary font-medium">
+                Catalog ID: #SZ-FASHION-2025
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 bg-surface-container-lowest/10 backdrop-blur-md px-space-md py-1.5 rounded-xl">
+              <span class="material-symbols-outlined text-base text-tertiary-fixed animate-pulse">timer</span>
+              <span class="font-label-xs text-label-xs text-surface-container-low uppercase tracking-wider font-semibold">Event Ends:</span>
+              <div class="font-headline-sm text-headline-sm tracking-widest text-on-primary font-bold" id="hero-countdown">08h : 24m : 15s</div>
+            </div>
+          </div>
+
+          <!-- Center: copy + product card -->
+          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center my-space-md">
+            <div class="lg:col-span-7 space-y-space-md">
+              <p class="font-label-sm text-label-sm text-primary-fixed uppercase tracking-widest font-semibold flex items-center gap-1.5">
+                <span class="w-4 h-0.5 bg-primary-fixed inline-block"></span> Apparel, Ethnic &amp; Contemporary Wear
+              </p>
+              <h1 class="font-display-hero text-display-hero text-on-primary font-bold tracking-tight leading-tight">
+                The Season's Best Fashion Collection
+              </h1>
+              <p class="font-body-lg text-body-lg text-primary-fixed-dim max-w-xl">
+                Fresh arrivals from trusted labels, with easy 30-day returns, free alterations on select pieces, and styles for every day of the week.
+              </p>
+              <div class="flex flex-wrap items-center gap-space-md pt-space-xs">
+                <a href="{% url 'product_listing' %}" class="px-space-lg py-space-sm bg-surface-container-lowest text-primary hover:bg-surface-container-low transition-all duration-200 rounded-lg font-label-md text-label-md font-bold shadow-md flex items-center gap-2 group">
+                  <span>Shop the Collection</span>
+                  <span class="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </a>
+                <a href="#deals-of-the-day" class="px-space-lg py-space-sm bg-surface-container-lowest/10 backdrop-blur-md text-on-primary hover:bg-surface-container-lowest/20 transition-all duration-200 rounded-lg font-label-md text-label-md font-semibold flex items-center gap-2">
+                  <span class="material-symbols-outlined text-base">local_fire_department</span>
+                  <span>Explore Deals</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Floating featured product card (vendor listing) -->
+            <div class="lg:col-span-5 relative flex justify-center lg:justify-end">
+              <a href="{% if hero_product %}{% url 'product_detail' hero_product.id %}{% else %}{% url 'product_listing' %}{% endif %}"
+                 class="relative w-full max-w-md h-72 rounded-xl overflow-hidden shadow-2xl bg-surface-container-lowest/10 backdrop-blur-lg p-space-md flex flex-col justify-between group"
+                 aria-label="View {% if hero_product %}{{ hero_product.product_name }}{% else %}the collection{% endif %}">
+                {% if hero_product and hero_product.product_image %}
+                  <img class="absolute inset-0 w-full h-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105"
+                       alt="{{ hero_product.product_name }}"
+                       src="{{ hero_product.product_image.url }}" />
+                {% else %}
+                  <span class="absolute inset-0 flex items-center justify-center text-on-primary/25 material-symbols-outlined text-9xl select-none pointer-events-none">checkroom</span>
+                {% endif %}
+
+                <div class="relative z-10 flex justify-between items-start gap-2">
+                  <span class="bg-surface-container-lowest text-on-surface px-space-sm py-0.5 rounded-full font-label-xs text-label-xs font-bold shadow-md truncate">
+                    {% if hero_product %}{{ hero_product.product_name }}{% else %}Shop the Collection{% endif %}
+                  </span>
+                  <span class="bg-tertiary text-on-tertiary px-space-xs py-0.5 rounded font-label-xs text-label-xs font-bold shrink-0">
+                    NEW IN
+                  </span>
+                </div>
+
+                <div class="relative z-10 bg-surface-container-lowest/90 backdrop-blur-md p-space-sm rounded-lg text-on-surface shadow-md">
+                  <div class="flex justify-between items-center gap-2">
+                    <div class="min-w-0">
+                      <div class="font-headline-sm text-headline-sm font-bold text-on-surface">
+                        {% if hero_product %}₹{{ hero_product.price }}{% else %}Fresh Style{% endif %}
+                      </div>
+                      <div class="font-body-sm text-body-sm text-on-surface-variant truncate">
+                        {% if hero_product %}{{ hero_product.brand|default:'ShopZen' }}{% else %}Clothing &amp; Apparel{% endif %}
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      {% if hero_product and hero_product.quantity > 0 %}
+                        <div class="font-label-xs text-label-xs text-blue-700 font-bold flex items-center gap-1">
+                          <span class="material-symbols-outlined text-sm">verified</span> In-Stock
+                        </div>
+                        <div class="font-label-xs text-label-xs text-on-surface-variant">Ships Today</div>
+                      {% elif hero_product %}
+                        <div class="font-label-xs text-label-xs text-error font-bold flex items-center gap-1">
+                          <span class="material-symbols-outlined text-sm">block</span> Out of stock
+                        </div>
+                        <div class="font-label-xs text-label-xs text-on-surface-variant">Check back soon</div>
+                      {% else %}
+                        <div class="font-label-xs text-label-xs text-blue-700 font-bold flex items-center gap-1">
+                          <span class="material-symbols-outlined text-sm">verified</span> Trending
+                        </div>
+                        <div class="font-label-xs text-label-xs text-on-surface-variant">Fresh drops</div>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Slide meta bar -->
+          <div class="relative z-10 pt-space-md flex flex-wrap items-center justify-between text-surface-container-low font-label-xs text-label-xs">
+            <div class="flex items-center gap-space-lg">
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm text-sky-300">check_circle</span> 30-Day Easy Returns</span>
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm text-sky-300">check_circle</span> Free Alterations on Select Pieces</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="w-2.5 h-1 bg-on-primary rounded-full"></span>
+              <span class="w-1.5 h-1 bg-on-primary/40 rounded-full"></span>
+              <span class="w-1.5 h-1 bg-on-primary/40 rounded-full"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Trending fashion -->
+      <section id="trending-fashion" class="scroll-mt-28 max-w-[1440px] mx-auto px-margin w-full py-space-md">
+        <div class="flex flex-wrap items-end justify-between mb-space-md gap-space-sm">
+          <div>
+            <div class="flex items-center gap-space-xs text-error font-label-xs text-label-xs font-bold uppercase tracking-wider">
+              <span class="material-symbols-outlined text-sm">local_fire_department</span> High Real-Time Demand
+            </div>
+            <h2 class="font-headline-xl text-headline-xl font-bold text-on-surface tracking-tight">Trending Fashion This Week</h2>
+          </div>
+          <!-- Filter chips -->
+          <div class="flex items-center gap-space-xs overflow-x-auto py-1">
+            <a href="{% url 'product_listing' %}" class="px-space-md py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-semibold shadow-sm">All Trending</a>
+            <a href="{% url 'product_listing' %}?category=men" class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container font-label-sm text-label-sm font-medium shadow-sm">Men</a>
+            <a href="{% url 'product_listing' %}?category=women" class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container font-label-sm text-label-sm font-medium shadow-sm">Women</a>
+            <a href="{% url 'product_listing' %}?category=accessories" class="px-space-md py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container font-label-sm text-label-sm font-medium shadow-sm">Accessories</a>
+          </div>
+        </div>
+
+        <!-- To use real photos, replace each icon block (the div with the gradient) with:
+             <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" alt="..." src="{% static 'image/your-photo.jpg' %}" /> -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+          {% for product in trending_products %}
+            <div data-product-card class="group bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden">
+              <div class="relative w-full aspect-square bg-surface-container-low overflow-hidden">
+                <a href="{% url 'product_detail' product.id %}" aria-label="View {{ product.product_name }}" class="absolute inset-0 block w-full h-full">
+                  {% if product.product_image %}
+                    <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                         alt="{{ product.product_name }}"
+                         src="{{ product.product_image.url }}"
+                         loading="lazy" />
+                  {% else %}
+                    <span class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-fixed to-surface-container-high text-primary group-hover:scale-105 transition-transform duration-300">
+                      <span class="material-symbols-outlined text-7xl">checkroom</span>
+                    </span>
+                  {% endif %}
+                </a>
+                <span class="absolute top-3 left-3 z-10 bg-surface-container-highest text-primary font-label-xs text-label-xs font-bold px-2.5 py-1 rounded-full shadow-sm">{{ product.gender }}</span>
+                <button type="button" aria-label="Add to wishlist" aria-pressed="false" data-wishlist-toggle data-product-id="{{ product.id }}" data-product-name="{{ product.product_name }}" data-product-brand="{{ product.brand|default:'ShopZen' }}" data-product-price="{{ product.price }}" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center text-on-surface-variant hover:text-error transition-colors">
+                  <span class="material-symbols-outlined text-base">favorite</span>
+                </button>
+              </div>
+              <div class="p-space-md flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-label-xs text-label-xs uppercase font-bold text-primary tracking-wider">{{ product.brand|default:'ShopZen' }}</span>
+                    <span class="bg-blue-100 text-blue-800 font-label-xs text-label-xs font-bold px-2 py-0.5 rounded-full">{% if product.quantity > 0 %}In Stock{% else %}Out of stock{% endif %}</span>
+                  </div>
+                  <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface line-clamp-2 mb-2 group-hover:text-primary transition-colors">
+                    <a href="{% url 'product_detail' product.id %}" class="hover:text-primary">{{ product.product_name }}</a>
+                  </h3>
+                  <div class="flex items-center gap-1 text-on-surface-variant mb-space-sm">
+                    <span class="font-label-sm text-label-sm">{{ product.gender }}{% if product.product_type %} · {{ product.product_type }}{% endif %}</span>
+                  </div>
+                </div>
+                <div class="pt-space-sm">
+                  <div class="flex items-baseline gap-2 mb-space-sm">
+                    <span class="font-headline-md text-headline-md font-bold text-on-surface">₹{{ product.price }}</span>
+                  </div>
+                  {% if product.quantity > 0 %}
+                    <div class="flex gap-2">
+                      <button type="button" data-product-id="{{ product.id }}" class="flex-1 py-2.5 px-space-sm bg-primary hover:bg-primary-container text-on-primary rounded-lg font-label-sm text-label-sm font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                        <span class="material-symbols-outlined text-base">shopping_cart</span>
+                        Add to Cart
+                      </button>
+                      <button type="button" data-buy-now data-buy-now-redirect="{% url 'checkout' %}" data-product-id="{{ product.id }}" class="flex-1 py-2.5 px-space-sm bg-inverse-surface text-inverse-on-surface hover:opacity-90 rounded-lg font-label-sm text-label-sm font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                        <span class="material-symbols-outlined text-base">bolt</span>
+                        Buy Now
+                      </button>
+                    </div>
+                  {% else %}
+                    <button disabled class="w-full py-2.5 px-space-md bg-surface-container text-on-surface-variant rounded-lg font-label-md text-label-md font-semibold cursor-not-allowed">
+                      Out of stock
+                    </button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-span-full text-center py-space-lg space-y-space-sm">
+              <span class="material-symbols-outlined text-6xl text-primary">checkroom</span>
+              <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface">No vendor products yet</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Clothing listed by vendors will appear here.</p>
+              <a href="{% url 'product_listing' %}" class="inline-flex px-space-md py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold">Browse the store</a>
+            </div>
+          {% endfor %}
+
+        </div>
+      </section>
+
+      <!-- SECTION 3: Promotional dual banners -->
+      <section id="deals-of-the-day" class="scroll-mt-28 max-w-[1440px] mx-auto px-margin w-full py-space-md">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+
+          <!-- Promo 1: Style Upgrade Festival -->
+          <div class="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary p-space-lg shadow-md flex flex-col justify-between min-h-[220px]">
+            <div class="relative z-10 space-y-space-xs max-w-sm">
+              <span class="inline-block px-space-sm py-0.5 bg-surface-container-lowest text-primary font-label-xs text-label-xs uppercase font-bold rounded-full">
+                Limited Flash Event
+              </span>
+              <h3 class="font-headline-xl text-headline-xl font-bold leading-tight">Style Upgrade Festival</h3>
+              <p class="font-body-md text-body-md text-primary-fixed-dim">
+                Extra 15% off new-season apparel at checkout.
+              </p>
+            </div>
+            <div class="relative z-10 flex items-center justify-between pt-space-md">
+              <div class="bg-surface-container-lowest/20 backdrop-blur-md px-space-md py-1.5 rounded-lg font-label-sm text-label-sm font-mono tracking-wider font-bold">
+                CODE: STYLEZEN
+              </div>
+              <button class="px-space-md py-2 bg-surface-container-lowest text-primary hover:bg-surface-container-low font-label-md text-label-md font-bold rounded-lg shadow-sm flex items-center gap-1">
+                Claim Code <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </div>
+            <span class="material-symbols-outlined absolute right-4 -bottom-6 text-9xl text-on-primary/10 select-none pointer-events-none">checkroom</span>
+          </div>
+
+          <!-- Promo 2: Free alterations -->
+          <div class="relative overflow-hidden rounded-xl bg-gradient-to-r from-inverse-surface to-secondary text-inverse-on-surface p-space-lg shadow-md flex flex-col justify-between min-h-[220px]">
+            <div class="relative z-10 space-y-space-xs max-w-sm">
+              <span class="inline-block px-space-sm py-0.5 bg-tertiary-fixed text-on-tertiary-fixed font-label-xs text-label-xs uppercase font-bold rounded-full">
+                VIP Service Tier
+              </span>
+              <h3 class="font-headline-xl text-headline-xl font-bold leading-tight">Perfect Fit Guarantee</h3>
+              <p class="font-body-md text-body-md text-surface-container-low">
+                Free alterations and free exchanges on select tailored pieces.
+              </p>
+            </div>
+            <div class="relative z-10 flex items-center justify-between pt-space-md">
+              <span class="font-label-sm text-label-sm text-tertiary-fixed flex items-center gap-1 font-semibold">
+                <span class="material-symbols-outlined text-base">local_shipping</span> Free Size Exchange
+              </span>
+              <button class="px-space-md py-2 bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md font-bold rounded-lg shadow-sm flex items-center gap-1">
+                Learn More <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </div>
+            <span class="material-symbols-outlined absolute right-4 -bottom-6 text-9xl text-on-primary/10 select-none pointer-events-none">styler</span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SECTION 4: Top-rated carousel -->
+      <section class="max-w-[1440px] mx-auto px-margin w-full py-space-md">
+        <div class="flex items-center justify-between mb-space-md">
+          <div>
+            <div class="flex items-center gap-space-xs text-primary font-label-xs text-label-xs font-bold uppercase tracking-wider">
+              <span class="material-symbols-outlined text-sm">verified</span> Vendor-Verified Picks
+            </div>
+            <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Featured Fashion Picks</h2>
+          </div>
+
+          <!-- Carousel controls -->
+          <div class="flex items-center gap-space-xs">
+            <button aria-label="Previous Slide" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" id="carousel-prev">
+              <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <button aria-label="Next Slide" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors" id="carousel-next">
+              <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter" id="best-seller-track">
+          {% for product in top_products %}
+            <div data-product-card class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+              <div class="flex items-start gap-space-md mb-space-sm">
+                <a href="{% url 'product_detail' product.id %}" aria-label="View {{ product.product_name }}" class="w-24 h-24 rounded-lg bg-gradient-to-br from-primary-fixed to-surface-container-high text-primary shrink-0 overflow-hidden flex items-center justify-center hover:opacity-90 transition-opacity">
+                  {% if product.product_image %}
+                    <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="w-full h-full object-cover" loading="lazy" />
+                  {% else %}
+                    <span class="material-symbols-outlined text-5xl">checkroom</span>
+                  {% endif %}
+                </a>
+                <div class="flex-1 min-w-0">
+                  <span class="font-label-xs text-label-xs text-primary font-bold">{{ product.brand|default:'ShopZen' }}</span>
+                  <h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface truncate">
+                    <a href="{% url 'product_detail' product.id %}" class="hover:text-primary">{{ product.product_name }}</a>
+                  </h4>
+                  <div class="font-body-sm text-body-sm text-on-surface-variant mt-1 truncate">{{ product.gender }}{% if product.product_type %} · {{ product.product_type }}{% endif %}</div>
+                  <div class="font-headline-sm text-headline-sm font-bold text-on-surface mt-1">₹{{ product.price }}</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 py-space-xs mb-space-sm font-label-xs text-label-xs text-on-surface-variant">
+                {% if product.size %}<span class="bg-surface-container px-2 py-1 rounded truncate">Size {{ product.size }}</span>{% endif %}
+                {% if product.color %}<span class="bg-surface-container px-2 py-1 rounded truncate">{{ product.color }}</span>{% endif %}
+                {% if product.fabric %}<span class="bg-surface-container px-2 py-1 rounded truncate">{{ product.fabric }}</span>{% endif %}
+                <span class="bg-surface-container px-2 py-1 rounded truncate">{% if product.quantity > 0 %}{{ product.quantity }} in stock{% else %}Out of stock{% endif %}</span>
+              </div>
+              <div class="pt-space-xs bg-surface-container-low px-space-sm py-2 rounded-lg flex items-center justify-between">
+                <div class="flex items-center gap-1 font-label-xs text-label-xs text-on-surface truncate">
+                  <span class="material-symbols-outlined text-sm text-blue-600">store</span>
+                  <span class="truncate">Sold by {{ product.user.business_name|default:'ShopZen' }}</span>
+                </div>
+                <a class="text-primary hover:text-primary-container font-label-xs text-label-xs font-bold uppercase shrink-0" href="{% url 'product_detail' product.id %}">View</a>
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-span-full text-center py-space-lg space-y-space-sm">
+              <span class="material-symbols-outlined text-6xl text-primary">checkroom</span>
+              <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface">Nothing featured yet</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Vendor clothing picks will appear here.</p>
+              <a href="{% url 'product_listing' %}" class="inline-flex px-space-md py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold">Browse the store</a>
+            </div>
+          {% endfor %}
+
+        </div>
+      </section>
+
+      <!-- SECTION 5: Recommended for you -->
+      <section id="new-arrivals" class="scroll-mt-28 max-w-[1440px] mx-auto px-margin w-full py-space-md">
+        <div class="flex items-center justify-between mb-space-md">
+          <div>
+            <div class="flex items-center gap-1 font-label-xs text-label-xs font-bold text-primary uppercase tracking-widest">
+              <span class="material-symbols-outlined text-sm">auto_awesome</span> Picked for Your Style
+            </div>
+            <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Recommended for You</h2>
+          </div>
+          <span class="font-body-sm text-body-sm text-on-surface-variant">Fresh listings from ShopZen vendors</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+          {% for product in recommended_products %}
+            <div data-product-card class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+              <a href="{% url 'product_detail' product.id %}" class="relative w-full aspect-square bg-gradient-to-br from-primary-fixed to-surface-container-high text-primary rounded-lg overflow-hidden mb-space-sm flex items-center justify-center">
+                {% if product.product_image %}
+                  <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="w-full h-full object-cover" loading="lazy" />
+                {% else %}
+                  <span class="material-symbols-outlined text-7xl">checkroom</span>
+                {% endif %}
+                <span class="absolute top-2 left-2 bg-surface-container-highest text-primary font-label-xs text-label-xs font-bold px-2 py-0.5 rounded-full">New Arrival</span>
+              </a>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="font-label-xs text-label-xs text-on-surface-variant font-medium">{{ product.brand|default:'ShopZen' }}</span>
+                  <h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface line-clamp-2 my-1">
+                    <a href="{% url 'product_detail' product.id %}" class="hover:text-primary">{{ product.product_name }}</a>
+                  </h4>
+                  <div class="font-headline-md text-headline-md font-bold text-on-surface">₹{{ product.price }}</div>
+                </div>
+                {% if product.quantity > 0 %}
+                  <button type="button" data-product-id="{{ product.id }}" class="mt-space-sm w-full py-2 bg-surface-container text-on-surface hover:bg-surface-container-high rounded-lg font-label-sm text-label-sm font-bold transition-colors flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">add_shopping_cart</span> Add to Bag
+                  </button>
+                {% else %}
+                  <button disabled class="mt-space-sm w-full py-2 bg-surface-container-low text-on-surface-variant rounded-lg font-label-sm text-label-sm font-bold cursor-not-allowed">
+                    Sold out
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-span-full text-center py-space-lg space-y-space-sm">
+              <span class="material-symbols-outlined text-6xl text-primary">checkroom</span>
+              <h3 class="font-headline-sm text-headline-sm font-semibold text-on-surface">No recommendations yet</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">New vendor clothing will show up here.</p>
+              <a href="{% url 'product_listing' %}" class="inline-flex px-space-md py-2 bg-primary text-on-primary rounded-lg font-label-md text-label-md font-semibold">Browse the store</a>
+            </div>
+          {% endfor %}
+
+        </div>
+      </section>
+
+      <!-- Men's Collection -->
+      {% if mens_products %}
+      <section class="max-w-[1440px] mx-auto px-margin w-full py-space-md">
+        <div class="flex items-center justify-between mb-space-md">
+          <div>
+            <div class="flex items-center gap-1 font-label-xs text-label-xs font-bold text-primary uppercase tracking-widest">
+              <span class="material-symbols-outlined text-sm">male</span> Men's Fashion
+            </div>
+            <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Men's Collection</h2>
+          </div>
+          <a href="{% url 'product_listing' %}?category=men" class="text-primary hover:text-primary-dark font-label-md text-label-md font-bold flex items-center gap-1">
+            View All Men's <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+          {% for product in mens_products %}
+            <div data-product-card class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+              <a href="{% url 'product_detail' product.id %}" class="relative w-full aspect-square bg-gradient-to-br from-primary-fixed to-surface-container-high text-primary rounded-lg overflow-hidden mb-space-sm flex items-center justify-center">
+                {% if product.product_image %}
+                  <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="w-full h-full object-cover" loading="lazy" />
+                {% else %}
+                  <span class="material-symbols-outlined text-7xl">checkroom</span>
+                {% endif %}
+                <span class="absolute top-2 left-2 bg-surface-container-highest text-primary font-label-xs text-label-xs font-bold px-2 py-0.5 rounded-full">Men</span>
+              </a>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="font-label-xs text-label-xs text-on-surface-variant font-medium">{{ product.brand|default:'ShopZen' }}</span>
+                  <h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface line-clamp-2 my-1">
+                    <a href="{% url 'product_detail' product.id %}" class="hover:text-primary">{{ product.product_name }}</a>
+                  </h4>
+                  <div class="font-headline-md text-headline-md font-bold text-on-surface">₹{{ product.price }}</div>
+                </div>
+                {% if product.quantity > 0 %}
+                  <button type="button" data-product-id="{{ product.id }}" class="mt-space-sm w-full py-2 bg-surface-container text-on-surface hover:bg-surface-container-high rounded-lg font-label-sm text-label-sm font-bold transition-colors flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">add_shopping_cart</span> Add to Bag
+                  </button>
+                {% else %}
+                  <button disabled class="mt-space-sm w-full py-2 bg-surface-container-low text-on-surface-variant rounded-lg font-label-sm text-label-sm font-bold cursor-not-allowed">
+                    Sold out
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- Women's Collection -->
+      {% if womens_products %}
+      <section class="max-w-[1440px] mx-auto px-margin w-full py-space-md">
+        <div class="flex items-center justify-between mb-space-md">
+          <div>
+            <div class="flex items-center gap-1 font-label-xs text-label-xs font-bold text-primary uppercase tracking-widest">
+              <span class="material-symbols-outlined text-sm">female</span> Women's Fashion
+            </div>
+            <h2 class="font-headline-lg text-headline-lg font-bold text-on-surface">Women's Collection</h2>
+          </div>
+          <a href="{% url 'product_listing' %}?category=women" class="text-primary hover:text-primary-dark font-label-md text-label-md font-bold flex items-center gap-1">
+            View All Women's <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+          {% for product in womens_products %}
+            <div data-product-card class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col justify-between hover:shadow-md transition-shadow">
+              <a href="{% url 'product_detail' product.id %}" class="relative w-full aspect-square bg-gradient-to-br from-primary-fixed to-surface-container-high text-primary rounded-lg overflow-hidden mb-space-sm flex items-center justify-center">
+                {% if product.product_image %}
+                  <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="w-full h-full object-cover" loading="lazy" />
+                {% else %}
+                  <span class="material-symbols-outlined text-7xl">checkroom</span>
+                {% endif %}
+                <span class="absolute top-2 left-2 bg-surface-container-highest text-primary font-label-xs text-label-xs font-bold px-2 py-0.5 rounded-full">Women</span>
+              </a>
+              <div class="flex-1 flex flex-col justify-between">
+                <div>
+                  <span class="font-label-xs text-label-xs text-on-surface-variant font-medium">{{ product.brand|default:'ShopZen' }}</span>
+                  <h4 class="font-headline-sm text-headline-sm font-semibold text-on-surface line-clamp-2 my-1">
+                    <a href="{% url 'product_detail' product.id %}" class="hover:text-primary">{{ product.product_name }}</a>
+                  </h4>
+                  <div class="font-headline-md text-headline-md font-bold text-on-surface">₹{{ product.price }}</div>
+                </div>
+                {% if product.quantity > 0 %}
+                  <button type="button" data-product-id="{{ product.id }}" class="mt-space-sm w-full py-2 bg-surface-container text-on-surface hover:bg-surface-container-high rounded-lg font-label-sm text-label-sm font-bold transition-colors flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-base">add_shopping_cart</span> Add to Bag
+                  </button>
+                {% else %}
+                  <button disabled class="mt-space-sm w-full py-2 bg-surface-container-low text-on-surface-variant rounded-lg font-label-sm text-label-sm font-bold cursor-not-allowed">
+                    Sold out
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- SECTION 6: Service trust bar -->
+      <section class="max-w-[1440px] mx-auto px-margin w-full py-space-xl">
+        <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg items-center">
+
+          <div class="flex items-center gap-space-md">
+            <div class="w-12 h-12 rounded-xl bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-2xl">local_shipping</span>
+            </div>
+            <div>
+              <h4 class="font-headline-sm text-headline-sm font-bold text-on-surface">Free Express Shipping</h4>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">On eligible orders over ₹50 with live tracking.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-space-md">
+            <div class="w-12 h-12 rounded-xl bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-2xl">shield</span>
+            </div>
+            <div>
+              <h4 class="font-headline-sm text-headline-sm font-bold text-on-surface">Safe &amp; Tokenized Payments</h4>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">PCI-DSS Level 1 compliant gateway with 256-bit AES rails.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-space-md">
+            <div class="w-12 h-12 rounded-xl bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-2xl">published_with_changes</span>
+            </div>
+            <div>
+              <h4 class="font-headline-sm text-headline-sm font-bold text-on-surface">30-Day Easy Returns &amp; Exchanges</h4>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Wrong size? Instant label generation and doorstep pickup.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-space-md">
+            <div class="w-12 h-12 rounded-xl bg-surface-container-low text-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-2xl">support_agent</span>
+            </div>
+            <div>
+              <h4 class="font-headline-sm text-headline-sm font-bold text-on-surface">24/7 Dedicated Support</h4>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Size help, order tracking and style advice any time.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer id="customer-support" class="sz-footer">
+    <div class="sz-footer__inner">
+      <div class="sz-footer__grid">
+
+        <div class="sz-footer__brand">
+          <a class="sz-footer__brand-link" href="{% url 'home' %}" aria-label="ShopZen home">
+            <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" />
+            <span>ShopZen</span>
+          </a>
+          <p>Your trusted destination for thoughtfully selected clothing. Discover everyday essentials and statement pieces made to last.</p>
+        </div>
+
+        <nav class="sz-footer__col" aria-labelledby="footer-shop">
+          <h3 id="footer-shop">Shop</h3>
+          <ul>
+            <li><a href="{% url 'product_listing' %}">All clothing</a></li>
+            <li><a href="{% url 'product_listing' %}?category=new-arrivals">New arrivals</a></li>
+            <li><a href="{% url 'home' %}#trending-fashion">Trending now</a></li>
+            <li><a href="{% url 'product_listing' %}?category=sale">Sale &amp; offers</a></li>
+          </ul>
+        </nav>
+
+        <nav class="sz-footer__col" aria-labelledby="footer-company">
+          <h3 id="footer-company">Company</h3>
+          <ul>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            <li><a href="{% url 'contact' %}">Contact Us</a></li>
+            {% if request.session.user_role == 'administrator' %}
+              <li><a href="{% url 'admin_dashboard' %}">Admin dashboard</a></li>
+            {% elif request.session.user_role == 'customer' %}
+              <li><a href="{% url 'customer_dashboard' %}">My dashboard</a></li>
+            {% elif not request.session.user_id %}
+              <li><a href="{% url 'login' %}">Sign in</a></li>
+            {% endif %}
+            <li><a href="{% url 'become_vendor' %}">Become vendor</a></li>
+          </ul>
+        </nav>
+
+        <nav class="sz-footer__col" aria-labelledby="footer-help">
+          <h3 id="footer-help">Help &amp; Legal</h3>
+          <ul>
+            <li><a href="{% url 'home' %}#customer-support">Customer support</a></li>
+            <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+            <li><a href="{% url 'terms' %}">Terms &amp; Conditions</a></li>
+            <li><a href="{% url 'contact' %}">Shipping &amp; returns</a></li>
+          </ul>
+        </nav>
+
+      </div>
+
+      <div class="sz-footer__bottom">
+        <p>&copy; 2026 ShopZen. All rights reserved.</p>
+        <p>Thoughtfully made for everyday style.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart drawer -->
+  <div id="cart-drawer"
+       class="fixed inset-0 z-[100]"
+       aria-hidden="true"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="cart-drawer-title">
+    <div data-cart-overlay class="absolute inset-0 bg-black/45" data-cart-close></div>
+
+    <aside data-cart-panel
+           class="absolute top-0 right-0 h-full w-full max-w-md bg-surface shadow-2xl flex flex-col">
+      <header class="flex items-center justify-between px-5 py-4 border-b border-outline-variant/60">
+        <div>
+          <h2 id="cart-drawer-title" class="font-headline-sm text-headline-sm font-bold text-on-surface">Your cart</h2>
+          <p class="font-label-xs text-label-xs text-on-surface-variant">
+            <span data-cart-drawer-count>0</span> item(s)
+          </p>
+        </div>
+        <button type="button"
+                class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"
+                data-cart-close
+                aria-label="Close cart">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <div id="cart-items" class="flex-1 overflow-y-auto px-5"></div>
+
+      <footer class="border-t border-outline-variant/60 px-5 py-4">
+        <div class="flex items-center justify-between">
+          <span class="font-label-md text-label-md text-on-surface-variant">Subtotal</span>
+          <span class="font-headline-sm text-headline-sm font-bold text-on-surface" data-cart-subtotal>₹0.00</span>
+        </div>
+        <p class="mt-1 font-label-xs text-label-xs text-on-surface-variant">Shipping and taxes calculated at checkout.</p>
+        <div class="flex gap-2 mt-3">
+          <a href="{% url 'checkout' %}"
+             class="flex-1 px-4 py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container transition-colors flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-lg">bolt</span>
+            Buy Now
+          </a>
+          <button type="button"
+                  class="px-4 py-2.5 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors"
+                  data-cart-clear>Clear</button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- Wishlist drawer -->
+  <div id="wishlist-drawer"
+       class="fixed inset-0 z-[100]"
+       aria-hidden="true"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="wishlist-drawer-title">
+    <div data-wishlist-overlay class="absolute inset-0 bg-black/45" data-wishlist-close></div>
+
+    <aside data-wishlist-panel
+           class="absolute top-0 right-0 h-full w-full max-w-md bg-surface shadow-2xl flex flex-col">
+      <header class="flex items-center justify-between px-5 py-4 border-b border-outline-variant/60">
+        <div>
+          <h2 id="wishlist-drawer-title" class="font-headline-sm text-headline-sm font-bold text-on-surface">Your wishlist</h2>
+          <p class="font-label-xs text-label-xs text-on-surface-variant">
+            <span data-wishlist-count>0</span> saved item(s)
+          </p>
+        </div>
+        <button type="button"
+                class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors"
+                data-wishlist-close
+                aria-label="Close wishlist">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <div id="wishlist-items" class="flex-1 overflow-y-auto px-5"></div>
+
+      <footer class="border-t border-outline-variant/60 px-5 py-4">
+        <button type="button"
+                class="w-full px-4 py-2.5 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors"
+                data-wishlist-clear>Clear wishlist</button>
+        <button type="button"
+                class="w-full mt-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container transition-colors"
+                data-wishlist-close>Continue shopping</button>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- Toasts -->
+  <div id="cart-toast"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-lg bg-inverse-surface text-inverse-on-surface font-label-md text-label-md shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
+       role="status"
+       aria-live="polite">
+    <span data-cart-toast-text>Added to cart</span>
+  </div>
+
+  <div id="wishlist-toast"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-lg bg-inverse-surface text-inverse-on-surface font-label-md text-label-md shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"
+       role="status"
+       aria-live="polite">
+    <span data-wishlist-toast-text>Saved to wishlist</span>
+  </div>
+
+  <script src="{% static 'js/cart.js' %}?v=8"></script>
+  <script src="{% static 'js/wishlist.js' %}?v=6"></script>
+  <script src="{% static 'js/search.js' %}?v=2"></script>
+</body>
+</html>

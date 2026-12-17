@@ -1,0 +1,39 @@
+Your ShopZen order {{ order_id }} is confirmed
+
+Hi {{ first_name }},
+
+Thank you for shopping with ShopZen. Your order {{ order_id }} has been successfully placed and is being processed.
+
+ORDER DETAILS
+-------------
+Order ID:       {{ order_id }}
+Order date:     {{ order_date }}
+Order status:   {{ order_status }}
+Payment method: {{ payment_method }}
+Payment status: {{ payment_status }}
+Total amount:   {{ total_display }}
+
+ORDER SUMMARY
+-------------
+{% for row in rows %}{{ row.name }} | {{ row.brand }} | Qty {{ row.qty }} x {{ row.unit_price_display }} = {{ row.line_total_display }}
+{% endfor %}
+Order total: {{ total_display }}
+
+DELIVERY DETAILS
+----------------
+Name:    {{ customer_name }}
+Email:   {{ email }}
+Phone:   {{ phone }}
+Address: {{ address }}
+
+We will notify you when your order is on its way.
+
+Thank you for choosing ShopZen!
+We appreciate your trust in us.
+We will notify you when your order is on its way.
+
+With love,
+The ShopZen Team
+
+ShopZen - Fashion & Lifestyle
+This is an automated message. Please do not reply to this email.

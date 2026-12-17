@@ -1,0 +1,96 @@
+<nav class="admin-sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-brand">
+            <i class="fi-tienda"></i>
+            <span>ShopZen Admin</span>
+        </div>
+    </div>
+    
+    <ul class="sidebar-nav">
+        <li class="nav-item {% if active == 'dashboard' %}active{% endif %}">
+            <a href="{% url 'admin_dashboard' %}">
+                <i class="fi-speedometer"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'users' %}active{% endif %}">
+            <a href="{% url 'admin_customers' %}">
+                <i class="fi-users"></i>
+                <span>User Management</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'vendors' %}active{% endif %}">
+            <a href="{% url 'admin_vendors' %}">
+                <i class="fi-users"></i>
+                <span>Vendor Management</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'products' %}active{% endif %}">
+            <a href="{% url 'admin_catalogue' %}">
+                <i class="fi-box"></i>
+                <span>Product Management</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'categories' %}active{% endif %}">
+            <a href="{% url 'admin_category_management' %}">
+                <i class="fi-folder"></i>
+                <span>Category Management</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'orders' %}active{% endif %}">
+            <a href="{% url 'admin_orders' %}">
+                <i class="fi-shopping-basket"></i>
+                <span>Order Management</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'payments' %}active{% endif %}">
+            <a href="{% url 'payments:admin_payment_list' %}">
+                <i class="fi-wallet"></i>
+                <span>Payment Management</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'reports' %}active{% endif %}">
+            <a href="{% url 'admin_reports' %}">
+                <i class="fi-bar-chart"></i>
+                <span>Reports & Analytics</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'wishlist' %}active{% endif %}">
+            <a href="{% url 'products:wishlist' %}">
+                <i class="fi-heart"></i>
+                <span>Wishlist</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'settings' %}active{% endif %}">
+            <a href="{% url 'admin_settings' %}">
+                <i class="fi-cog"></i>
+                <span>Website Settings</span>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="{% url 'help' %}" class="sidebar-help">
+                <i class="fi-help"></i>
+                <span>Help & Support</span>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <div class="sidebar-footer">
+                <a href="{% url 'logout' %}" class="sidebar-logout">
+                    <i class="fi-log-out"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </li>
+    </ul>
+</nav>

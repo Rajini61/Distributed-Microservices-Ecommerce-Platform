@@ -1,0 +1,27 @@
+{% extends "dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Track orders{% endblock %}
+{% block heading %}Track your orders{% endblock %}
+
+{% block extra_head %}{% include "includes/order_tracking_style.html" %}{% endblock %}
+
+{% block main %}
+  <h1>Track your orders</h1>
+  <p class="muted">Follow every order from placement to delivery.</p>
+
+  {% if orders %}
+    <div class="tracking-list">
+      {% for order in orders %}
+        {% include "includes/order_card.html" with order=order %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="tracking-empty">
+      <span class="material-symbols-outlined">local_shipping</span>
+      <h2>No orders yet</h2>
+      <p>When you place an order you will be able to track its progress here.</p>
+      <a class="button button-primary" href="{% url 'product_listing' %}">Start shopping</a>
+    </div>
+  {% endif %}
+{% endblock %}

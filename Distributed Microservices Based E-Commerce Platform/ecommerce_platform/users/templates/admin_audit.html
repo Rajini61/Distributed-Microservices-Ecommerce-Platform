@@ -1,0 +1,41 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+  <h1 class="page-title">Account Audit</h1>
+  <p class="page-subtitle">Newest registrations and account activity across the platform.</p>
+
+  {% if search_query %}
+    <div class="search-results" role="status">
+      <div><div>Showing results for <strong>“{{ search_query }}”</strong></div></div>
+      <a class="clear-search" href="{% url 'admin_audit' %}">Clear search</a>
+    </div>
+  {% endif %}
+
+  <div class="card panel">
+    <div class="panel-header">
+      <div><h2>Account activity</h2><p>{% if search_query %}Accounts matching your search{% else %}Newest registrations first{% endif %}</p></div>
+    </div>
+    <div class="panel-body table-scroll">
+      {% if recent_users %}
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead>
+          <tbody>
+            {% for user in recent_users %}
+              <tr>
+                <td>{{ user.firstname }} {{ user.lastname }}</td>
+                <td>{{ user.email }}</td>
+                <td><span class="badge">{{ user.get_role_display|default:user.role }}</span></td>
+                <td>
+                  {% if user.is_active %}<span class="badge">Active</span>{% else %}<span class="badge badge-danger">Inactive</span>{% endif %}
+                </td>
+                <td>{{ user.date_joined|date:"d M Y, H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><span class="material-symbols-outlined">manage_accounts</span><strong>No accounts found</strong><span>{% if search_query %}Try a different search.{% else %}New registrations will appear here.{% endif %}</span></div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

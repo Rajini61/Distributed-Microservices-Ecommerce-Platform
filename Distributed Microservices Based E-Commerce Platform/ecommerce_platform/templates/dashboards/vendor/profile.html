@@ -1,0 +1,92 @@
+{% extends "dashboards/vendor/base.html" %}
+{% block title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-user"></i> Profile Settings</h2>
+    </div>
+    
+    <div class="profile-form">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="firstname">First Name</label>
+                <input type="text" id="firstname" name="firstname" value="{{ profile_user.firstname }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="lastname">Last Name</label>
+                <input type="text" id="lastname" name="lastname" value="{{ profile_user.lastname }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ profile_user.email }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="mobile">Mobile</label>
+                <input type="text" id="mobile" name="mobile" value="{{ profile_user.mobile }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea id="address" name="address">{{ profile_user.address }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                    <option value="Male" {% if profile_user.gender == 'Male'|default:true %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if profile_user.gender == 'Female'|default:true %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if profile_user.gender == 'Other'|default:true %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            
+            <!-- Vendor-specific fields -->
+            {% if vendor_user.role == 'vendor' %}
+            <div class="vendor-fields">
+                <div class="form-group">
+                    <label for="business_name">Business Name</label>
+                    <input type="text" id="business_name" name="business_name" value="{{ vendor_user.business_name }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="business_type">Business Type</label>
+                    <select id="business_type" name="business_type">
+                        <option value="Clothing">Clothing</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Footwear">Footwear</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gst_number">GST Number</label>
+                    <input type="text" id="gst_number" name="gst_number" value="{{ vendor_user.gst_number|default:'' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="bank_name">Bank Name</label>
+                    <input type="text" id="bank_name" name="bank_name" value="{{ vendor_user.bank_name }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="bank_account_number">Bank Account Number</label>
+                    <input type="text" id="bank_account_number" name="bank_account_number" value="{{ vendor_user.bank_account_number }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="ifsc_code">IFSC Code</label>
+                    <input type="text" id="ifsc_code" name="ifsc_code" value="{{ vendor_user.ifsc_code }}">
+                </div>
+            </div>
+            {% endif %}
+            </div>
+            
+            <button type="submit" class="btn-save">{{ action|default:'Save Changes' }}</button>
+        </form>
+    </div>
+</div>

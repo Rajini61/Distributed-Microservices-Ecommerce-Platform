@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page_description|default:'ShopZen administrator operations dashboard' }}">
+  <title>{{ page_title|default:'Admin dashboard' }} – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link href="{% static 'css/admin.css' %}?v=5" rel="stylesheet">
+  <link href="{% static 'css/admin_sidebar.css' %}?v=1" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% include 'includes/admin_sidebar.html' %}
+
+  <div class="admin-shell">
+    {% include 'includes/admin_topbar.html' with search_action=search_action|default:'/dashboard/admin/' search_placeholder=search_placeholder|default:'Search…' search_value=search_value search_label=search_label %}
+
+    <main class="admin-main" id="main">
+      <div class="admin-container">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert" role="alert">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  <script src="{% static 'js/admin.js' %}?v=2"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

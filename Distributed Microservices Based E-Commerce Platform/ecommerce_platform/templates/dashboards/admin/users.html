@@ -1,0 +1,44 @@
+{% extends "dashboards/admin/base.html" %}
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-users"></i> User Management</h2>
+    </div>
+    
+    <div class="search-box">
+        <input type="text" id="user-search" placeholder="Search users...">
+        <button class="search-btn"><i class="fi-search"></i></button>
+    </div>
+    
+    <div class="users-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.get_full_name|default:user.email }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="role-badge {{ user.role|lower }}">{{ user.role|title }}</span></td>
+                    <td>{{ user.date_joined|date:"M d Y" }}</td>
+                    <td><span class="status-badge {{ user.is_active|yesno:'active,inactive' }}">{{ user.is_active|yesno:'Active,Inactive' }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

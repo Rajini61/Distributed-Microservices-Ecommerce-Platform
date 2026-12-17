@@ -1,0 +1,137 @@
+{% extends "dashboards/admin/base.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopZen - Payment Administration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/minimalist-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dashboards/admin.css' %}">
+</head>
+<body>
+    <div class="dashboard-container">
+        {% include "dashboards/admin/sidebar.html" %}
+        
+        <div class="dashboard-main">
+            <nav class="dashboard-nav">
+                <div class="nav-header">
+                    <span class="nav-brand">
+                        <i class="fi-tienda"></i> ShopZen Admin
+                    </span>
+                </div>
+                
+                <div class="nav-search">
+                    <input type="text" placeholder="Search..." id="nav-search">
+                    <button class="search-btn"><i class="fi-search"></i></button>
+                </div>
+                
+                <div class="nav-user">
+                    <span class="user-name">{{ user.get_full_name|default:user.email }}</span>
+                    <button class="user-profile"><i class="fi-user"></i></button>
+                    <div class="user-dropdown">
+                        <a href="{% url 'profile' %}">Profile</a>
+                        <a href="{% url 'logout' %}">Logout</a>
+                    </div>
+                </div>
+            </nav>
+            
+            <main class="dashboard-content">
+                {% block content %}
+                <div class="p-8">
+                    <h2 class="font-headline-md text-on-surface mb-6">Payment Administration</h2>
+                    
+                    {% if messages %}
+                    <div class="mb-4">
+                        {% for message in messages %}
+                        <div class="p-3 rounded mb-2 {% if message.tags == 'success' %}bg-surface-container-low text-on-surface{% elif message.tags == 'error' %}bg-error-container text-on-error{% elif message.tags == 'info' %}bg-surface-container-low text-on-surface{% endif %}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Filters -->
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-on-surface mb-1">Payment Type</label>
+                            <select onchange="filterPayments('type')" class="select-input w-full py-1 border rounded text-on-surface-variant">
+                                <option value="">All Types</option>
+                                {% for value, label in payment_type_choices %}
+                                <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                                </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-on-surface mb-1">Status</label>
+                            <select onchange="filterPayments('status')" class="select-input w-full py-1 border rounded text-on-surface-variant">
+                                <option value="">All Statuses</option>
+                                {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                                </select>
+                        </div>
+                        
+                        <div class="pt-2 pt-lg-0">
+                            <button class="button secondary text-sm py-1.5 rounded-lg font-medium" onclick="window.location.href='{{ request.get_full_path }}'">
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Payments Table -->
+                    <div class="card panel rounded-xl bg-surface-container-lowest p-4 shadow-sm overflow-x-auto">
+                        <h3 class="font-headline-sm text-on-surface mb-3">All Payments</h3>
+                        
+                        <table class="w-full text-left caption-bottom">
+                            <thead>
+                                <tr class="text-on-surface-variant text-xs uppercase tracking-wider">
+                                    <th class="py-3 px-2">Payment ID</th>
+                                    <th class="py-3 px-2">Order ID</th>
+                                    <th class="py-3 px-2 text-on-surface">Customer</th>
+                                    <th class="py-3 px-2 text-on-surface">Payment Type</th>
+                                    <th class="py-3 px-2 text-on-surface">Amount</th>
+                                    <th class="py-3 px-2 text-on-surface">Status</th>
+                                    <th class="py-3 px-2 text-on-surface">Date</th>
+                                    <th class="py-3 px-2 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in payments %}
+                                <tr class="hover:bg-surface-container-low transition-colors">
+                                    <td class="py-3 px-2 font-medium text-on-surface">{{ payment.id }}</td>
+                                    <td class="py-3 px-2 font-medium text-on-surface">{{ payment.order.order_id|default:'N/A' }}</td>
+                                    <td class="py-3 px-2 font-medium text-on-surface">{{ payment.user.get_full_name|default:payment.user.email }}</td>
+                                    <td class="py-3 px-2">
+                                        <span class="px-2 py-1 rounded text-xs font-medium {% if payment.payment_type == 'COD' %}bg-surface-container-low text-on-surface{% elif payment.payment_type == 'UPI' %}bg-primary-container text-on-primary{% elif payment.payment_type == 'Card' %}bg-secondary-container text-on-secondary{% endif %}">{{ payment.payment_type }}</span>
+                                    </td>
+                                    <td class="py-3 px-2 font-medium text-on-surface">₹ {{ payment.amount }}</td>
+                                    <td class="py-3 px-2">
+                                        <span class="px-2 py-1 rounded text-xs font-medium {% if payment.status == 'Success' %}bg-success text-on-success{% elif payment.status == 'Pending' %}bg-warning text-on-surface{% elif payment.status == 'Failed' %}bg-error-container text-on-error{% endif %}">{{ payment.status }}</span>
+                                    </td>
+                                    <td class="py-3 px-2 text-on-surface-variant text-xs">{{ payment.created_at|date:"M d, Y H:i" }}</td>
+                                    <td class="py-3 px-2 text-right">
+                                        <a href="{% url 'payments:admin_payment_detail' payment.id %}" class="text-primary text-xs hover:underline">View</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td class="py-3 px-2 colspan-8 text-on-surface-variant">No payment records available.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {% block footer %}
+                    <div class="mt-8 pt-8 border-t text-on-surface-variant">
+                        <p>ShopZen - Payment Administration</p>
+                    </div>
+                    {% endblock %}
+                </div>
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{% extends "dashboards/vendor/base.html" %}
+{% block title %}Business Profile{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-user"></i> Business Profile</h2>
+    </div>
+    
+    <div class="business-profile">
+        <div class="profile-info">
+            <div class="profile-image">
+                {% if vendor.profile_image %}
+                <img src="{{ vendor.profile_image.url }}" alt="{{ vendor.business_name }}">
+                {% else %}
+                <span class="placeholder">No Image</span>
+                {% endif %}
+            </div>
+            <div class="profile-details">
+                <h3>{{ vendor.business_name }}</h3>
+                <span class="business-email">{{ vendor.email }}</span>
+                <span class="business-gst">{{ vendor.gst_number|default:'N/A' }}</span>
+            </div>
+        </div>
+        
+        <div class="profile-contact">
+            <div class="contact-item">
+                <i class="fi-phone"></i>
+                <span>{{ vendor.mobile }}</span>
+            </div>
+            <div class="contact-item">
+                <i class="fi-location"></i>
+                <span>{{ vendor.business_address|slice:":50" }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="profile-actions">
+        <button class="btn-edit-profile"><i class="fi-edit"></i> Edit Profile</button>
+        <button class="btn-save-profile" style="display:none;"><i class="fi-check"></i> Save</button>
+    </div>
+</div>
+</div>

@@ -1,0 +1,39 @@
+New ShopZen order {{ order_id }} for your products
+
+Hi {{ first_name }},
+
+A customer just ordered one of your products on ShopZen. Order {{ order_id }} has been placed and is waiting for you to process it.
+
+ORDER DETAILS
+-------------
+Order ID:       {{ order_id }}
+Order date:     {{ order_date }}
+Order status:   {{ order_status }}
+Payment method: {{ payment_method }}
+Payment status: {{ payment_status }}
+Total amount:   {{ total_display }}
+
+ORDER SUMMARY
+-------------
+{% for row in rows %}{{ row.name }} | {{ row.brand }} | Qty {{ row.qty }} x {{ row.unit_price_display }} = {{ row.line_total_display }}
+{% endfor %}
+Order total: {{ total_display }}
+
+CUSTOMER & DELIVERY DETAILS
+---------------------------
+Name:    {{ customer_name }}
+Email:   {{ customer_email }}
+Phone:   {{ customer_phone }}
+Address: {{ address }}
+
+Please open your vendor dashboard to process this order and update its status so the customer can track it.
+
+Thank you for partnering with ShopZen!
+We appreciate your partnership.
+Ship the order quickly to keep your customers happy.
+
+With love,
+The ShopZen Team
+
+ShopZen - Fashion & Lifestyle
+This is an automated message. Please do not reply to this email.

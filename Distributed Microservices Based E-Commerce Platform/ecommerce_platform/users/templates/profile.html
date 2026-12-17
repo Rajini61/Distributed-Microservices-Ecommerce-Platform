@@ -1,0 +1,382 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}My profile{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .profile-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .profile-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .panel {
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .panel > h2 { margin: 0 0 4px; font-size: 18px; }
+    .panel-sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .profile-forms > * + * { margin-top: 24px; }
+
+    .summary { text-align: center; }
+    .avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, var(--primary));
+      color: #ffffff;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .summary h2 { margin: 0; font-size: 20px; }
+    .summary .email {
+      margin: 4px 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      word-break: break-word;
+    }
+    .summary .role-badge { text-transform: capitalize; }
+    .meta {
+      margin: 20px 0;
+      border-top: 1px solid var(--line);
+    }
+    .meta > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      text-align: left;
+    }
+    .meta dt { color: var(--muted); }
+    .meta dd { margin: 0; font-weight: 600; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 620px) {
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 600; }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .field textarea { min-height: 96px; resize: vertical; }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, .16);
+    }
+    .field input:disabled {
+      background: var(--bg);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .field .hint { color: var(--muted); font-size: 12px; }
+    @media (max-width: 620px) {
+      .field input,
+      .field select,
+      .field textarea { font-size: 16px; }
+    }
+
+    .form-section-title {
+      margin: 26px 0 14px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      font-size: 15px;
+    }
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+    .btn-secondary:hover { background: var(--bg); }
+
+    .orders-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .orders-header h2 { margin: 0 0 4px; font-size: 18px; }
+    .orders-header .panel-sub { margin: 0; }
+  </style>
+  {% include "includes/order_tracking_style.html" %}
+{% endblock %}
+
+{% block main %}
+  <h1>My profile</h1>
+  <p class="muted">Manage your personal details and password.</p>
+
+  <div class="profile-layout">
+    <aside class="panel summary">
+      <div class="avatar" aria-hidden="true">{{ profile_user.firstname|slice:":1"|upper }}{{ profile_user.lastname|slice:":1"|upper }}</div>
+      <h2>{{ profile_user.firstname }} {{ profile_user.lastname }}</h2>
+      <p class="email">{{ profile_user.email }}</p>
+      <span class="role-badge">{{ profile_user.get_role_display }}</span>
+
+      <dl class="meta">
+        <div>
+          <dt>Member since</dt>
+          <dd>{{ profile_user.date_joined|date:"d M Y" }}</dd>
+        </div>
+        <div>
+          <dt>Account status</dt>
+          <dd>{% if profile_user.is_active %}Active{% else %}Inactive{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Verification</dt>
+          <dd>{% if profile_user.is_verified %}Verified{% else %}Not verified{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Orders</dt>
+          <dd>{{ order_count }}</dd>
+        </div>
+        <div>
+          <dt>In progress</dt>
+          <dd>{{ active_order_count }}</dd>
+        </div>
+        {% if profile_user.role == 'vendor' %}
+          <div>
+            <dt>Vendor status</dt>
+            <dd>{{ profile_user.vendor_status }}</dd>
+          </div>
+        {% endif %}
+      </dl>
+
+      <a class="btn btn-secondary" href="{% url 'home' %}">Back to storefront</a>
+    </aside>
+
+    <div class="profile-forms">
+      <section class="panel">
+        <h2>Personal details</h2>
+        <p class="panel-sub">Your email address cannot be changed. Contact support if you need to update it.</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="update_profile">
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="firstname">First name</label>
+              <input id="firstname" name="firstname" type="text" maxlength="100"
+                     autocomplete="given-name" required
+                     value="{{ profile_user.firstname }}">
+            </div>
+
+            <div class="field">
+              <label for="lastname">Last name</label>
+              <input id="lastname" name="lastname" type="text" maxlength="100"
+                     autocomplete="family-name" required
+                     value="{{ profile_user.lastname }}">
+            </div>
+
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" value="{{ profile_user.email }}" disabled>
+            </div>
+
+            <div class="field">
+              <label for="mobile">Mobile number</label>
+              <input id="mobile" name="mobile" type="tel" maxlength="15"
+                     autocomplete="tel" required
+                     value="{{ profile_user.mobile }}">
+            </div>
+
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="" disabled {% if not profile_user.gender %}selected{% endif %}>Select gender</option>
+                <option value="male" {% if profile_user.gender == 'male' %}selected{% endif %}>Male</option>
+                <option value="female" {% if profile_user.gender == 'female' %}selected{% endif %}>Female</option>
+                <option value="non-binary" {% if profile_user.gender == 'non-binary' %}selected{% endif %}>Non-binary</option>
+                <option value="prefer-not-to-say" {% if profile_user.gender == 'prefer-not-to-say' %}selected{% endif %}>Prefer not to say</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="address">Address</label>
+              <textarea id="address" name="address" autocomplete="street-address"
+                        placeholder="Street, city, state, postal code">{{ profile_user.address }}</textarea>
+            </div>
+          </div>
+
+          {% if profile_user.role == 'vendor' %}
+            <h3 class="form-section-title">Business details</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="business_name">Business name</label>
+                <input id="business_name" name="business_name" type="text" maxlength="200"
+                       value="{{ profile_user.business_name }}">
+              </div>
+
+              <div class="field">
+                <label for="business_type">Business type</label>
+                <input id="business_type" name="business_type" type="text" maxlength="100"
+                       value="{{ profile_user.business_type }}">
+              </div>
+
+              <div class="field">
+                <label for="gst_number">GST number</label>
+                <input id="gst_number" name="gst_number" type="text" maxlength="15"
+                       value="{{ profile_user.gst_number|default_if_none:'' }}">
+              </div>
+
+              <div class="field full">
+                <label for="business_address">Business address</label>
+                <textarea id="business_address" name="business_address">{{ profile_user.business_address }}</textarea>
+              </div>
+            </div>
+
+            <h3 class="form-section-title">Bank details</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="bank_name">Bank name</label>
+                <input id="bank_name" name="bank_name" type="text" maxlength="100"
+                       value="{{ profile_user.bank_name }}">
+              </div>
+
+              <div class="field">
+                <label for="bank_account_number">Account number</label>
+                <input id="bank_account_number" name="bank_account_number" type="text"
+                       maxlength="30" inputmode="numeric"
+                       value="{{ profile_user.bank_account_number }}">
+              </div>
+
+              <div class="field">
+                <label for="ifsc_code">IFSC code</label>
+                <input id="ifsc_code" name="ifsc_code" type="text" maxlength="11"
+                       value="{{ profile_user.ifsc_code }}">
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="form-actions">
+            <button class="btn" type="submit">Save changes</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="orders-header">
+          <div>
+            <h2>My orders</h2>
+            <p class="panel-sub">See what you ordered and where each order is right now.</p>
+          </div>
+          {% if orders %}
+            <a class="btn btn-secondary" href="{% url 'order_tracking' %}">Track all orders</a>
+          {% endif %}
+        </div>
+
+        {% if orders %}
+          <div class="tracking-list">
+            {% for order in orders|slice:":3" %}
+              {% include "includes/order_card.html" with order=order %}
+            {% endfor %}
+          </div>
+          {% if order_count > 3 %}
+            <p class="panel-sub" style="margin: 16px 0 0;">
+              Showing the 3 most recent orders.
+              <a href="{% url 'order_tracking' %}">View all {{ order_count }} orders</a>
+            </p>
+          {% endif %}
+        {% else %}
+          <div class="tracking-empty">
+            <span class="material-symbols-outlined">local_shipping</span>
+            <h2>No orders yet</h2>
+            <p>Your orders and their tracking status will show up here.</p>
+            <a class="btn" href="{% url 'product_listing' %}">Start shopping</a>
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <h2>Change password</h2>
+        <p class="panel-sub">Use at least 8 characters and avoid common or numeric-only passwords.</p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="change_password">
+
+          <div class="form-grid">
+            <div class="field full">
+              <label for="current_password">Current password</label>
+              <input id="current_password" name="current_password" type="password"
+                     autocomplete="current-password" required>
+            </div>
+
+            <div class="field">
+              <label for="new_password">New password</label>
+              <input id="new_password" name="password" type="password"
+                     autocomplete="new-password" minlength="8" required>
+            </div>
+
+            <div class="field">
+              <label for="confirm_password">Confirm new password</label>
+              <input id="confirm_password" name="confirm_password" type="password"
+                     autocomplete="new-password" minlength="8" required>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn" type="submit">Update password</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}

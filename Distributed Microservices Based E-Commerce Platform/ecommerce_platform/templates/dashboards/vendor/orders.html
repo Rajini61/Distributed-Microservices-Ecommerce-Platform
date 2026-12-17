@@ -1,0 +1,30 @@
+{% extends "dashboards/vendor/base.html" %}
+{% block title %}Vendor Orders{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-folder"></i> Orders</h2>
+    </div>
+    
+    <div class="orders-list">
+        {% for order in orders %}
+        <div class="order-item">
+            <div class="order-info">
+                <span class="order-id">{{ order.order_id }}</span>
+                <span class="order-product">{{ order.product_name }}</span>
+            </div>
+            <div class="order-details">
+                <span class="order-quantity">{{ order.quantity }}x</span>
+                <span class="order-status {{ order.order_status|lower }}">{{ order.order_status }}</span>
+                <span class="order-amount">₹{{ order.total_price|default:0 }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-orders">
+            <p>No orders found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

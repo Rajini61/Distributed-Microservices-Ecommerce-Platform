@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopZen - Fashion Products</title>
+</head>
+<body>
+
+    <h1>ShopZen Fashion Collection</h1>
+
+    <a href="{% url 'product_create' %}">
+        Add New Product
+    </a>
+
+    <br><br>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Vendor ID</th>
+                <th>Product Name</th>
+                <th>Brand</th>
+                <th>Price</th>
+                <th>Size</th>
+                <th>Color</th>
+                <th>Fabric</th>
+                <th>Gender</th>
+                <th>Product Type</th>
+                <th>Weight</th>
+                <th>Category ID</th>
+                <th>Category Type</th>
+                <th>Description</th>
+                <th>Product Image</th>
+                <th>Quality</th>
+                <th>Quantity</th>
+                <th>Active</th>
+                <th>Created At</th>
+                <th>Updated At</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for product in products %}
+
+            <tr>
+                <td>{{ product.id }}</td>
+                <td>{{ product.user_id }}</td>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.brand }}</td>
+                <td>{{ product.price }}</td>
+                <td>{{ product.size }}</td>
+                <td>{{ product.color }}</td>
+                <td>{{ product.fabric }}</td>
+                <td>{{ product.gender }}</td>
+                <td>{{ product.product_type }}</td>
+                <td>{{ product.weight }}</td>
+                <td>{{ product.category_id }}</td>
+                <td>{{ product.category_type }}</td>
+                <td>{{ product.product_review }}</td>
+
+                <td>
+                    {% if product.product_image %}
+                        <img src="{{ product.product_image.url }}"
+                             width="80" height="80">
+                    {% else %}
+                        No Image
+                    {% endif %}
+                </td>
+
+                <td>{{ product.quality }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>{{ product.is_active }}</td>
+                <td>{{ product.created_at }}</td>
+                <td>{{ product.updated_at }}</td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="20">No products available.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</body>
+</html>

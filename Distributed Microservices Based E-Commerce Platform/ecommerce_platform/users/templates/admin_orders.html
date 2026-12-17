@@ -1,0 +1,80 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+  <h1 class="page-title">Orders</h1>
+  <p class="page-subtitle">Read-only view of all customer orders placed on ShopZen. Monitor order progress, tracking, payments, and customer requests.</p>
+
+  {% if search_query %}
+    <div class="search-results" role="status">
+      <div><div>Showing results for <strong>“{{ search_query }}”</strong></div></div>
+      <a class="clear-search" href="{% url 'admin_orders' %}">Clear search</a>
+    </div>
+  {% endif %}
+
+  <div class="card panel">
+    <div class="panel-header">
+      <div><h2>Orders</h2><p>{% if search_query %}Orders matching your search{% else %}Newest orders first{% endif %}</p></div>
+    </div>
+    <div class="panel-body table-scroll">
+      {% if recent_orders %}
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Order date</th>
+              <th>Order status</th>
+              <th>Tracking number</th>
+              <th>Payment details</th>
+              <th>Cancellation requests / reasons</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in recent_orders %}
+              <tr>
+                <td><a href="{% url 'order_detail' order.order_id %}">#{{ order.order_id }}</a></td>
+                <td>
+                  {{ order.user_id.firstname }} {{ order.user_id.lastname }}<br>
+                  <small style="color:var(--muted)">{{ order.user_id.email }}</small>
+                </td>
+                <td>{{ order.product_name }}</td>
+                <td>{{ order.quantity }}</td>
+                <td>{{ order.created_at|date:"d M Y, H:i" }}</td>
+                <td><span class="badge">{{ order.order_status }}</span></td>
+                <td>{% if order.tracking_number %}{{ order.tracking_number }}{% else %}<span style="color:var(--muted)">—</span>{% endif %}</td>
+                <td>
+                  {% if order.payment_info %}
+                    <div><strong>{{ order.payment_info.get_payment_type_display|default:order.payment_info.payment_type }}</strong></div>
+                    <div><span class="badge">{{ order.payment_info.status }}</span></div>
+                    <small style="display:block;color:var(--muted);margin-top:.2rem;">Amount: ₹{{ order.payment_info.amount|floatformat:2 }}</small>
+                    <small style="display:block;color:var(--muted);">Payment #{{ order.payment_info.id }}</small>
+                    {% if order.payment_info.transaction_id %}<small style="display:block;color:var(--muted);max-width:14rem;white-space:normal;">Txn: {{ order.payment_info.transaction_id }}</small>{% endif %}
+                  {% else %}
+                    <span style="color:var(--muted)">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if order.cancel_reason %}
+                    <span class="request-badge request-badge--rejected">Cancelled</span>
+                    <small style="display:block;color:var(--muted);max-width:18rem;white-space:normal;margin-top:.25rem;"><strong>Reason:</strong> {{ order.cancel_reason }}</small>
+                    {% if order.cancelled_at %}<small style="display:block;color:var(--muted);">Cancelled on: {{ order.cancelled_at|date:"d M Y, H:i" }}</small>{% endif %}
+                  {% elif order.request_type %}
+                    <span class="request-badge request-badge--{{ order.request_status|lower }}">{{ order.request_type }} — {{ order.request_status }}</span>
+                    {% if order.request_note %}<small style="display:block;color:var(--muted);max-width:18rem;white-space:normal;margin-top:.25rem;"><strong>Note/Reason:</strong> {{ order.request_note }}</small>{% endif %}
+                    {% if order.requested_at %}<small style="display:block;color:var(--muted);">Requested: {{ order.requested_at|date:"d M Y, H:i" }}</small>{% endif %}
+                  {% else %}
+                    <span style="color:var(--muted)">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><span class="material-symbols-outlined">inbox</span><strong>No orders found</strong><span>{% if search_query %}Try a different search.{% else %}Orders will appear here once customers buy products.{% endif %}</span></div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

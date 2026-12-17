@@ -1,0 +1,27 @@
+<!-- Reusable ShopZen admin top bar. Include with: include 'includes/admin_topbar.html' with search_action='/dashboard/admin/' search_placeholder='Search…' search_value='' -->
+<header class="admin-topbar">
+  <div class="admin-topbar-left">
+    <button id="admin-menu-toggle" class="admin-menu-button" type="button" aria-label="Toggle admin navigation" aria-controls="admin-sidebar" aria-expanded="false">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <div class="cluster-label"><span class="material-symbols-outlined">cloud_done</span><span>Store operations <small>live database</small></span></div>
+  </div>
+
+  <div class="admin-topbar-right">
+    <form id="admin-search-form" class="admin-search" role="search" action="{{ search_action|default:'/dashboard/admin/' }}" method="get">
+      <label class="sr-only" for="admin-search">{{ search_label|default:'Search admin data' }}</label>
+      <span class="material-symbols-outlined">search</span>
+      <input id="admin-search" name="q" type="search" value="{{ search_value }}" placeholder="{{ search_placeholder|default:'Search…' }}" autocomplete="off">
+      <button class="search-button" type="submit" aria-label="Search admin data"><span>Search</span></button>
+    </form>
+
+    <a class="icon-button" href="{% url 'admin_vendors' %}" aria-label="Jump to pending vendors">
+      <span class="material-symbols-outlined">notifications</span>
+    </a>
+
+    <a class="profile-chip" href="{% url 'profile' %}" aria-label="Open my profile">
+      <span class="avatar">{{ request.session.user_name|slice:":1"|upper }}</span>
+      <span class="profile-meta"><strong>{{ request.session.user_name }}</strong><span>Administrator</span></span>
+    </a>
+  </div>
+</header>

@@ -1,0 +1,41 @@
+{% extends "dashboards/admin/base.html" %}
+{% block title %}Order Management{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-folder"></i> Order Management</h2>
+    </div>
+    
+    <div class="orders-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_id }}</td>
+                    <td>{{ order.product_name }}</td>
+                    <td>{{ user_id.get_full_name|default:user_id.email }}</td>
+                    <td>₹{{ order.total_price|default:0 }}</td>
+                    <td><span class="status-badge {{ order.order_status|lower }}">{{ order.order_status }}</span></td>
+                    <td>{{ order.created_at|date:"M d Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

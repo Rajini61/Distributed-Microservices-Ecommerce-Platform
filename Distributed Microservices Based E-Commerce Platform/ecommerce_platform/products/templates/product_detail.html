@@ -1,0 +1,579 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ product.product_name }} – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <link href="{% static 'css/product-listing.css' %}?v=10" rel="stylesheet">
+  <link href="{% static 'css/product-detail.css' %}?v=4" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- ======= MAIN HEADER ======= -->
+  <header class="product-header">
+    <div class="header-inner">
+      <a class="header-logo" href="{% url 'home' %}">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="header-logo__image">
+        <span class="brand-name">ShopZen</span>
+      </a>
+
+      <div class="header-search">
+        <form id="searchForm" class="search-form" action="{% url 'product_listing' %}" method="get">
+          <input type="text" id="productSearch" name="q" class="search-input" placeholder="Search clothing, brands and fashion..." autocomplete="off">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <button type="submit" class="search-submit" aria-label="Search products"><span class="material-symbols-outlined">search</span></button>
+        </form>
+      </div>
+
+      <div class="header-right">
+        <a class="header-link" href="#" aria-label="Wishlist">
+          <span class="material-symbols-outlined">favorite</span>
+        </a>
+        <a class="header-link" href="{% if request.session.user_id %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}" aria-label="Account">
+          <span class="material-symbols-outlined">person</span>
+        </a>
+        <a class="header-link--cart" href="{% url 'home' %}" aria-label="View cart" title="View cart">
+          <span class="material-symbols-outlined">shopping_cart</span>
+          <span class="cart-badge" id="cartBadge" data-cart-count>0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="product-detail-main">
+
+    <nav class="detail-breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span class="material-symbols-outlined" style="font-size:0.95rem">chevron_right</span>
+      <a href="{% url 'product_listing' %}">All clothing</a>
+      <span class="material-symbols-outlined" style="font-size:0.95rem">chevron_right</span>
+      <span aria-current="page">{{ product.product_name }}</span>
+    </nav>
+
+    <section class="detail-grid">
+      <!-- ======= GALLERY ======= -->
+      <div class="detail-gallery">
+        <div class="detail-media" id="zoomArea">
+          {% if product.product_image %}
+            <img id="detailImage" class="zoom-image" src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+            <button type="button" class="zoom-trigger" id="zoomTrigger" aria-label="Zoom product image">
+              <span class="material-symbols-outlined">zoom_in</span>
+            </button>
+          {% else %}
+            <span class="material-symbols-outlined detail-media__placeholder">checkroom</span>
+          {% endif %}
+          {% if product.quantity > 0 and product.quantity <= 5 %}
+            <span class="detail-note">Only {{ product.quantity }} left</span>
+          {% endif %}
+        </div>
+        {% if product.product_image %}
+          <div class="detail-thumbs" aria-label="Product images">
+            <button type="button" class="detail-thumb is-active" aria-label="View image 1" aria-current="true">
+              <img src="{{ product.product_image.url }}" alt="{{ product.product_name }} – thumbnail">
+            </button>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- ======= INFO COLUMN ======= -->
+      <div class="detail-info">
+        <h1>{{ product.product_name }}</h1>
+
+        <div class="detail-meta">
+          {% if product.category_type %}<span class="meta-chip">{{ product.category_type }}</span>{% endif %}
+          <span class="meta-chip">{{ product.gender }}</span>
+          {% if product.product_type %}<span class="meta-chip">{{ product.product_type }}</span>{% endif %}
+          {% if product.quality %}<span class="meta-chip meta-chip--quality">{{ product.quality }}</span>{% endif %}
+        </div>
+
+        <div class="detail-price-row">
+          <div class="detail-price">₹{{ product.price }}</div>
+          <span class="detail-code">Product Code <strong>{{ product_code }}</strong></span>
+        </div>
+
+        <div class="detail-stock{% if product.quantity < 1 %} is-out{% endif %}">
+          {% if product.quantity > 0 %}
+            In stock · {{ product.quantity }} available
+          {% else %}
+            Out of stock
+          {% endif %}
+        </div>
+
+        {% if product.user.business_name %}
+          <p class="detail-vendor">
+            <span class="material-symbols-outlined">store</span>
+            Sold by <strong>{{ product.user.business_name }}</strong>
+          </p>
+        {% endif %}
+
+        <!-- Size selection -->
+        {% if size_options %}
+          <div class="variant-block">
+            <div class="variant-head">
+              <div class="variant-title"><span>Size</span>{% if size_options|length > 1 %}<span class="variant-required">Required</span>{% endif %}</div>
+              <button type="button" class="size-guide-link" id="openSizeGuide">
+                <span class="material-symbols-outlined">straighten</span> Size Guide
+              </button>
+            </div>
+            <div class="variant-options size-options" role="radiogroup" aria-label="Select size">
+              {% for option in size_options %}
+                <button type="button" class="variant-option size-option" role="radio" aria-checked="false" data-size="{{ option }}">{{ option }}</button>
+              {% endfor %}
+            </div>
+            <p class="variant-error" id="sizeError" hidden>Please select a size to continue.</p>
+          </div>
+        {% endif %}
+
+        <!-- Quantity and actions -->
+        {% if product.quantity > 0 %}
+          <div class="detail-buy">
+            <div class="qty-control" aria-label="Select quantity">
+              <button type="button" data-qty-step="-1" data-qty-target="#productQty" aria-label="Decrease quantity">&minus;</button>
+              <input id="productQty" type="number" value="1" min="1" max="{{ product.quantity }}" inputmode="numeric" aria-label="Quantity">
+              <button type="button" data-qty-step="1" data-qty-target="#productQty" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" class="detail-buynow-btn" id="buyNowBtn"
+                    data-stock="{{ product.quantity }}"
+                    data-qty-input="#productQty"
+                    data-product-id="{{ product.id }}"
+                    data-product-name="{{ product.product_name }}"
+                    data-product-price="{{ product.price }}">
+              <span class="material-symbols-outlined">bolt</span>
+              Buy Now
+            </button>
+            {% if request.session.user_id %}
+              {% if is_in_wishlist %}
+                <a href="{% url 'products:wishlist_add' product_id=product.id %}" class="wishlist-remove">Remove from wishlist</a>
+              {% else %}
+                <a href="{% url 'products:wishlist_add' product_id=product.id %}" class="wishlist-add">Add to wishlist</a>
+              {% endif %}
+            {% endif %}
+          </div>
+        {% else %}
+          <button type="button" class="detail-add-btn" disabled>
+            <span class="material-symbols-outlined">block</span>
+            Out of stock
+          </button>
+        {% endif %}
+
+        <!-- Delivery and returns (honest, rule-free messaging) -->
+        <div class="detail-delivery">
+          <div class="assurance-item">
+            <span class="material-symbols-outlined">local_shipping</span>
+            <div>
+              <strong>Delivery estimate</strong>
+              <span>Calculated at checkout based on your delivery location.</span>
+            </div>
+          </div>
+          <div class="assurance-item">
+            <span class="material-symbols-outlined">payments</span>
+            <div>
+              <strong>Shipping charges</strong>
+              <span>Calculated at checkout and not included in the displayed price.</span>
+            </div>
+          </div>
+          <div class="assurance-item">
+            <span class="material-symbols-outlined">assignment_return</span>
+            <div>
+              <strong>Returns</strong>
+              <span>Return rules apply; items must be unused with original tags. See <a href="{% url 'contact' %}">Contact Support</a> for help.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= PRODUCT DESCRIPTION ======= -->
+    <section class="detail-description">
+      <h2>Product Description</h2>
+      <p>{{ product.product_review|default:"No description has been added for this product yet."|linebreaksbr }}</p>
+      {% if product.user.business_name %}
+        <p class="detail-seller">Sold by <strong>{{ product.user.business_name }}</strong></p>
+      {% endif %}
+    </section>
+
+    <!-- ======= SPECIFICATIONS ======= -->
+    <section class="detail-specs-section">
+      <h2>Product Specifications</h2>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <tbody>
+            {% if product.fabric %}<tr><th scope="row">Fabric</th><td>{{ product.fabric }}</td></tr>{% endif %}
+            {% if product.category_type %}<tr><th scope="row">Category</th><td>{{ product.category_type }}</td></tr>{% endif %}
+            {% if product.product_type %}<tr><th scope="row">Product Type</th><td>{{ product.product_type }}</td></tr>{% endif %}
+            <tr><th scope="row">Gender / Collection</th><td>{{ product.gender }}</td></tr>
+            {% if product.quality %}<tr><th scope="row">Quality</th><td>{{ product.quality }}</td></tr>{% endif %}
+            {% if product.weight %}<tr><th scope="row">Weight</th><td>{{ product.weight }}</td></tr>{% endif %}
+            {% if product.size %}<tr><th scope="row">Available Sizes</th><td>{{ product.size }}</td></tr>{% endif %}
+            <tr><th scope="row">Stock</th><td>{{ product.quantity }} available</td></tr>
+            <tr><th scope="row">Product Code</th><td>{{ product_code }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="spec-note">Specifications are shown only as provided by the vendor. Vendor-entered values may vary between garments.</p>
+    </section>
+
+    <!-- ======= REVIEWS ======= -->
+    <section class="detail-reviews-section">
+      <h2>Customer Reviews</h2>
+      <div class="review-empty">
+        <span class="material-symbols-outlined">rate_review</span>
+        <strong>Reviews are not available yet</strong>
+        <p>Once review functionality is enabled, verified buyers will be able to rate and review this product here.</p>
+      </div>
+    </section>
+
+    <!-- ======= RELATED PRODUCTS ======= -->
+    {% if related_products %}
+      <section class="related-section">
+        <div class="related-head">
+          <h2>You may also like</h2>
+          <a href="{% url 'product_listing' %}">Browse all clothing</a>
+        </div>
+        <div class="related-grid">
+          {% for item in related_products %}
+            <article class="related-card">
+              <a class="related-media" href="{% url 'product_detail' item.id %}" aria-label="{{ item.product_name }}">
+                {% if item.product_image %}
+                  <img src="{{ item.product_image.url }}" alt="{{ item.product_name }}" loading="lazy">
+                {% else %}
+                  <span class="material-symbols-outlined">checkroom</span>
+                {% endif %}
+              </a>
+              <div class="related-body">
+                <a class="related-name" href="{% url 'product_detail' item.id %}">{{ item.product_name }}</a>
+                <span class="related-price">₹{{ item.price }}</span>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+  </main>
+
+  <!-- ======= SIZE GUIDE MODAL ======= -->
+  <div class="size-guide-modal" id="sizeGuideModal" role="dialog" aria-modal="true" aria-labelledby="sizeGuideTitle" aria-hidden="true" hidden>
+    <div class="size-guide-overlay" data-close-size-guide></div>
+    <div class="size-guide-panel" role="document">
+      <div class="size-guide-head">
+        <h2 id="sizeGuideTitle">Size Guide</h2>
+        <button type="button" class="size-guide-close" id="closeSizeGuide" aria-label="Close size guide">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <p class="size-guide-note">General guidance only — not exact garment measurements. Actual fit varies by brand, cut and fabric.</p>
+      <div class="size-guide-table-wrap">
+        <table class="size-guide-table">
+          <thead>
+            <tr><th>Size</th><th>Chest (in)</th><th>Waist (in)</th><th>Hip (in)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>XS</td><td>30 – 32</td><td>24 – 26</td><td>33 – 35</td></tr>
+            <tr><td>S</td><td>33 – 35</td><td>27 – 29</td><td>36 – 38</td></tr>
+            <tr><td>M</td><td>36 – 38</td><td>30 – 32</td><td>39 – 41</td></tr>
+            <tr><td>L</td><td>39 – 41</td><td>33 – 35</td><td>42 – 44</td></tr>
+            <tr><td>XL</td><td>42 – 44</td><td>36 – 38</td><td>45 – 47</td></tr>
+            <tr><td>XXL</td><td>45 – 47</td><td>39 – 41</td><td>48 – 50</td></tr>
+            <tr><td>3XL</td><td>48 – 50</td><td>42 – 44</td><td>51 – 53</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="size-guide-done" data-close-size-guide>Close</button>
+    </div>
+  </div>
+
+  <!-- ======= IMAGE LIGHTBOX ======= -->
+  <div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Product image fullscreen" hidden>
+    <div class="image-lightbox__overlay" data-close-lightbox></div>
+    <div class="image-lightbox__panel">
+      {% if product.product_image %}
+        <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="image-lightbox__img">
+      {% endif %}
+      <button type="button" class="image-lightbox__close" data-close-lightbox aria-label="Close image viewer">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer-wrapper">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="footer-logo">
+        <span class="brand-name">ShopZen</span>
+        <p class="brand-desc">Shop smart. Dress better. Live zen. Discover the latest fashion trends and clothing collections at ShopZen.</p>
+      </div>
+
+      <div class="footer-column">
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'product_listing' %}">Store</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'contact' %}" class="footer-contact">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-support">
+        <h4>Customer Support</h4>
+        <ul class="footer-support-links">
+          <li><a href="{% url 'contact' %}">Help &amp; FAQ</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'terms' %}">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-shopping">
+        <h4>Shopping</h4>
+        <ul class="footer-shopping-links">
+          <li><a href="{% url 'product_listing' %}">Men</a></li>
+          <li><a href="{% url 'product_listing' %}">Women</a></li>
+          <li><a href="{% url 'product_listing' %}">Kids</a></li>
+          <li><a href="{% url 'become_vendor' %}">Sell on ShopZen</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-copyright">
+      <p>&copy; 2026 ShopZen. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ===== Size selection =====
+    (function () {
+      var buyNowBtn = document.getElementById('buyNowBtn');
+      var sizeError = document.getElementById('sizeError');
+
+      function syncVariantToButtons() {
+        var size = document.querySelector('.size-option.active');
+        var variantSize = size ? size.getAttribute('data-size') : '';
+        if (!buyNowBtn) return;
+        buyNowBtn.setAttribute('data-variant-size', variantSize);
+        buyNowBtn.setAttribute('data-variant-color', '');
+      }
+
+      document.querySelectorAll('.size-option').forEach(function (option) {
+        option.addEventListener('click', function () {
+          var isActive = option.classList.contains('active');
+          document.querySelectorAll('.size-option').forEach(function (o) {
+            o.classList.remove('active');
+            o.setAttribute('aria-checked', 'false');
+          });
+          if (!isActive) {
+            option.classList.add('active');
+            option.setAttribute('aria-checked', 'true');
+            if (sizeError) sizeError.hidden = true;
+          }
+          syncVariantToButtons();
+        });
+      });
+
+      // Pre-select a single available size to reduce friction.
+      var singleSize = document.querySelectorAll('.size-option');
+      if (singleSize.length === 1) {
+        singleSize[0].classList.add('active');
+        singleSize[0].setAttribute('aria-checked', 'true');
+      }
+      syncVariantToButtons();
+
+      function requireVariants(event, isBuyNow) {
+        var needsSize = document.querySelectorAll('.size-option').length > 0 && !document.querySelector('.size-option.active');
+        if (!needsSize) {
+          return true;
+        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        event.stopPropagation();
+        if (sizeError) sizeError.hidden = false;
+        var target = document.querySelector('.size-options');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (isBuyNow) {
+          showInlineNotice('Please select the required options before buying.');
+        }
+        return false;
+      }
+
+      if (buyNowBtn) {
+        buyNowBtn.addEventListener('click', function (event) {
+          requireVariants(event, true);
+        }, true);
+      }
+
+      // ===== Buy Now (goes straight to checkout) =====
+      function showInlineNotice(message) {
+        var notice = document.createElement('div');
+        notice.className = 'inline-notice';
+        notice.setAttribute('role', 'status');
+        notice.textContent = message;
+        document.body.appendChild(notice);
+        window.setTimeout(function () { notice.classList.add('is-visible'); }, 10);
+        window.setTimeout(function () {
+          notice.classList.remove('is-visible');
+          window.setTimeout(function () { notice.remove(); }, 250);
+        }, 2600);
+      }
+
+      function addToCartDirect() {
+        var STORAGE_KEY = 'shopzen_cart_v1';
+        var variantSize = buyNowBtn.getAttribute('data-variant-size') || '';
+        var variant = variantSize; // color is no longer selectable on the page
+        var id = String(buyNowBtn.getAttribute('data-product-id') || '');
+        var name = buyNowBtn.getAttribute('data-product-name') || '';
+        var brand = buyNowBtn.getAttribute('data-product-brand') || '';
+        var price = parseFloat(buyNowBtn.getAttribute('data-product-price'));
+
+        var qty = 1;
+        var qtyInput = document.querySelector(buyNowBtn.getAttribute('data-qty-input') || '#productQty');
+        if (qtyInput) {
+          qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+        }
+        var stock = parseInt(buyNowBtn.getAttribute('data-stock') || '999999', 10);
+        if (isFinite(stock) && qty > stock) {
+          qty = Math.max(1, stock);
+        }
+
+        var itemId = variant ? id + ':' + variant : id;
+        var itemName = variant ? name + ' · ' + variant : name;
+
+        var items = [];
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          items = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(items)) { items = []; }
+        } catch (error) { items = []; }
+
+        var existing = null;
+        for (var i = 0; i < items.length; i += 1) {
+          if (String(items[i].id) === itemId) { existing = items[i]; break; }
+        }
+
+        if (existing) {
+          existing.qty = Math.max(0, Number(existing.qty) || 0) + qty;
+        } else {
+          items.push({ id: itemId, name: itemName, brand: brand, price: isFinite(price) ? price : 0, qty: qty, size: variantSize || '', color: '' });
+        }
+
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (error) {}
+      }
+
+      if (buyNowBtn) {
+        buyNowBtn.addEventListener('click', function (event) {
+          event.preventDefault();
+          // Variant validation runs first in the capture-phase listener;
+          // reaching this point means the selection is valid.
+          addToCartDirect();
+          window.location.href = "{% url 'checkout' %}";
+        });
+      }
+
+      // ===== Quantity controls (disable at bounds) =====
+      (function () {
+        var input = document.getElementById('productQty');
+        if (!input) { return; }
+        var dec = document.querySelector('[data-qty-step="-1"][data-qty-target="#productQty"]');
+        var inc = document.querySelector('[data-qty-step="1"][data-qty-target="#productQty"]');
+
+        function clampValue(value) {
+          var min = parseInt(input.min, 10) || 1;
+          var max = parseInt(input.max, 10) || 9999;
+          var parsed = parseInt(value, 10);
+          if (!isFinite(parsed)) { parsed = min; }
+          return Math.min(Math.max(parsed, min), max);
+        }
+
+        function syncControls() {
+          var current = clampValue(input.value);
+          if (dec) { dec.disabled = current <= (parseInt(input.min, 10) || 1); }
+          if (inc) { inc.disabled = current >= (parseInt(input.max, 10) || 9999); }
+        }
+
+        [dec, inc].forEach(function (btn) {
+          if (btn) { btn.addEventListener('click', syncControls); }
+        });
+        input.addEventListener('input', syncControls);
+        input.addEventListener('change', function () {
+          input.value = clampValue(input.value);
+          syncControls();
+        });
+        syncControls();
+      })();
+
+      // ===== Gallery hover zoom =====
+      var zoomArea = document.getElementById('zoomArea');
+      var zoomImage = document.getElementById('detailImage');
+      if (zoomArea && zoomImage) {
+        zoomArea.addEventListener('mousemove', function (event) {
+          var rect = zoomArea.getBoundingClientRect();
+          var x = ((event.clientX - rect.left) / rect.width) * 100;
+          var y = ((event.clientY - rect.top) / rect.height) * 100;
+          zoomImage.style.transformOrigin = x + '% ' + y + '%';
+          zoomImage.style.transform = 'scale(1.8)';
+        });
+        zoomArea.addEventListener('mouseleave', function () {
+          zoomImage.style.transform = 'scale(1)';
+        });
+      }
+
+      // ===== Lightbox =====
+      var lightbox = document.getElementById('imageLightbox');
+      var zoomTrigger = document.getElementById('zoomTrigger');
+      function openLightbox() {
+        if (!lightbox) return;
+        lightbox.hidden = false;
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.hidden = true;
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+      if (zoomTrigger) zoomTrigger.addEventListener('click', openLightbox);
+      document.querySelectorAll('[data-close-lightbox]').forEach(function (el) {
+        el.addEventListener('click', closeLightbox);
+      });
+
+      // ===== Size guide modal =====
+      var sizeGuide = document.getElementById('sizeGuideModal');
+      var openSizeGuideBtn = document.getElementById('openSizeGuide');
+      var closeSizeGuideBtn = document.getElementById('closeSizeGuide');
+      function openSizeGuide() {
+        if (!sizeGuide) return;
+        sizeGuide.hidden = false;
+        sizeGuide.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeSizeGuide() {
+        if (!sizeGuide) return;
+        sizeGuide.hidden = true;
+        sizeGuide.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+      if (openSizeGuideBtn) openSizeGuideBtn.addEventListener('click', openSizeGuide);
+      if (closeSizeGuideBtn) closeSizeGuideBtn.addEventListener('click', closeSizeGuide);
+      document.querySelectorAll('[data-close-size-guide]').forEach(function (el) {
+        el.addEventListener('click', closeSizeGuide);
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          closeLightbox();
+          closeSizeGuide();
+        }
+      });
+    })();
+  </script>
+  <script src="{% static 'js/storefront-cart.js' %}?v=3"></script>
+  <script src="{% static 'js/wishlist.js' %}?v=6"></script>
+</body>
+</html>

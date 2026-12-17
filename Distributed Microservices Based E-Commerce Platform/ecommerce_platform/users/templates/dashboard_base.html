@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} – ShopZen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --ink: #172033;
+      --muted: #5b6577;
+      --line: #d6deea;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand img { height: 32px; width: 32px; object-fit: cover; border-radius: 8px; }
+    .header-right { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .role-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0e9ff;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .signout {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .signout:hover { text-decoration: underline; }
+    .account-link {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .account-link:hover { color: var(--primary); text-decoration: underline; }
+    main { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    .muted { margin: 0 0 28px; color: var(--muted); }
+    .alert {
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: #e8efff;
+      color: #1e40af;
+      font-size: 14px;
+    }
+    .alert-error { background: #fdecea; color: #9b2c22; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+      display: block;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .card h2 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'home' %}">
+      <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="">
+      <span>ShopZen</span>
+    </a>
+    <div class="header-right">
+      <span class="role-badge">{{ request.session.user_role }}</span>
+      <a class="account-link" href="{% url 'profile' %}">{{ request.session.user_name }}</a>
+      <a class="signout" href="{% url 'logout' %}">Sign out</a>
+    </div>
+  </header>
+
+  <main>
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    {% block main %}
+      <h1>{% block heading %}{% endblock %}</h1>
+      <p class="muted">Signed in as {{ request.session.user_email }}.</p>
+
+      <div class="cards">
+        {% block content %}{% endblock %}
+      </div>
+    {% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

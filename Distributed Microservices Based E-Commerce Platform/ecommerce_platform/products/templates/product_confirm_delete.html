@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete Product – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f1f5ff;
+      --surface: #ffffff;
+      --line: #dce5f5;
+      --ink: #172b4d;
+      --muted: #64748b;
+      --primary: #2454e8;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #e8f0ff;
+      --danger: #ef4444;
+      --danger-dark: #dc2626;
+      --shadow: 0 8px 24px rgba(23, 43, 77, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .confirm-card {
+      max-width: 480px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      text-align: center;
+    }
+    .confirm-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 4rem;
+      height: 4rem;
+      border-radius: 999px;
+      background: #fef2f2;
+      color: var(--danger);
+      margin-bottom: 1.25rem;
+    }
+    .confirm-icon .material-symbols-outlined { font-size: 2rem; }
+    h1 { font-size: 1.35rem; font-weight: 800; margin: 0 0 0.5rem; }
+    .confirm-name {
+      margin: 0 0 0.75rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.65rem;
+      background: var(--primary-soft);
+      color: var(--ink);
+      font-weight: 700;
+      word-break: break-word;
+    }
+    p { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.9rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.65rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn--danger { background: var(--danger); color: #fff; }
+    .btn--danger:hover { background: var(--danger-dark); }
+    .btn--ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+    .btn--ghost:hover { color: var(--ink); border-color: var(--primary); }
+  </style>
+</head>
+<body>
+  <main class="confirm-card">
+    <div class="confirm-icon">
+      <span class="material-symbols-outlined">delete_forever</span>
+    </div>
+    <h1>{% if has_orders %}Remove from store?{% else %}Delete product?{% endif %}</h1>
+    <div class="confirm-name">{{ product.product_name }}</div>
+    {% if has_orders %}
+      <p>This product has been ordered, so it cannot be permanently deleted. It will instead be <strong>hidden from the store</strong> (deactivated) and disappear from the catalogue and listings. The order history will be preserved.</p>
+    {% else %}
+      <p>This permanently removes the product from your catalogue and from the store. This action cannot be undone.</p>
+    {% endif %}
+    <form method="POST" class="actions">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--danger">
+        <span class="material-symbols-outlined">{% if has_orders %}visibility_off{% else %}delete{% endif %}</span>
+        {% if has_orders %}Hide from store{% else %}Delete product{% endif %}
+      </button>
+      <a class="btn btn--ghost" href="{% url 'vendor_dashboard' %}">Cancel</a>
+    </form>
+  </main>
+</body>
+</html>

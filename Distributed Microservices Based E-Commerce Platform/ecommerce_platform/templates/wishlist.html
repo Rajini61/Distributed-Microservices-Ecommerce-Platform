@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Wishlist – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f1f5ff;
+      --surface: #ffffff;
+      --line: #dce5f5;
+      --ink: #172b4d;
+      --muted: #64748b;
+      --primary: #2454e8;
+      --primary-dark: #1d4ed8;
+      --danger: #ef4444;
+      --shadow: 0 8px 24px rgba(23, 43, 77, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wishlist-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .wishlist-header__inner {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .wishlist-header__logo {
+      display: flex; align-items: center; gap: 0.5rem;
+      text-decoration: none; color: var(--ink);
+    }
+    .wishlist-header__logo img { height: 32px; border-radius: 6px; }
+    .wishlist-header__logo span { font-weight: 700; font-size: 1.1rem; }
+    .wishlist-container {
+      max-width: 1150px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    .wishlist-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .wishlist-count { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .wishlist-card {
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.15s;
+    }
+    .wishlist-card:hover { transform: translateY(-2px); }
+    .wishlist-card__img {
+      width: 100%; height: 200px; object-fit: cover;
+      background: #eee;
+    }
+    .wishlist-card__body { padding: 1rem; }
+    .wishlist-card__name {
+      font-weight: 600; font-size: 1rem;
+      margin-bottom: 0.25rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .wishlist-card__price { font-weight: 700; color: var(--primary); margin-bottom: 0.75rem; }
+    .wishlist-card__actions { display: flex; gap: 0.5rem; }
+    .btn-view, .btn-remove {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      padding: 0.4rem 0.85rem; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-view { background: var(--primary); color: #fff; }
+    .btn-view:hover { background: var(--primary-dark); }
+    .btn-remove { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .btn-remove:hover { background: #fee2e2; }
+    .wishlist-empty {
+      text-align: center; padding: 4rem 1rem;
+      color: var(--muted); font-size: 1.1rem;
+    }
+    .wishlist-empty .material-symbols-outlined { font-size: 3rem; display: block; margin-bottom: 0.75rem; }
+    .btn-clear-all {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      padding: 0.5rem 1rem; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600;
+      background: #fef2f2; color: var(--danger); border: 1px solid #fecaca;
+      cursor: pointer; text-decoration: none; margin-bottom: 1.5rem;
+    }
+    .btn-clear-all:hover { background: #fee2e2; }
+    .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .messages li {
+      padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .messages .success { background: #ecfdf5; color: #065f46; }
+    .messages .info { background: #eff6ff; color: #1e40af; }
+    .messages .error { background: #fef2f2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <header class="wishlist-header">
+    <div class="wishlist-header__inner">
+      <a class="wishlist-header__logo" href="{% url 'home' %}">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo">
+        <span>ShopZen</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="wishlist-container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <h1 class="wishlist-title">My Wishlist</h1>
+    <p class="wishlist-count">You have {{ wishlist_items|length }} item(s) in your wishlist.</p>
+
+    {% if wishlist_items %}
+      <a href="{% url 'wishlist_clear' %}" class="btn-clear-all">
+        <span class="material-symbols-outlined" style="font-size:1rem">delete</span>
+        Clear all
+      </a>
+      <div class="wishlist-grid">
+        {% for item in wishlist_items %}
+          <div class="wishlist-card">
+            {% if item.product.product_image %}
+              <img src="{{ item.product.product_image.url }}" alt="{{ item.product.product_name }}" class="wishlist-card__img">
+            {% else %}
+              <div class="wishlist-card__img" style="display:flex;align-items:center;justify-content:center;background:#eee;">
+                <span class="material-symbols-outlined" style="font-size:2.5rem;color:#aaa">checkroom</span>
+              </div>
+            {% endif %}
+            <div class="wishlist-card__body">
+              <div class="wishlist-card__name">{{ item.product.product_name }}</div>
+              <div class="wishlist-card__price">₹{{ item.product.price }}</div>
+              <div class="wishlist-card__actions">
+                <a href="{% url 'product_detail' item.product.id %}" class="btn-view">View Details</a>
+                <a href="{% url 'wishlist_add' product_id=item.product.id %}" class="btn-remove">
+                  <span class="material-symbols-outlined" style="font-size:1rem">delete</span>
+                  Remove
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="wishlist-empty">
+        <span class="material-symbols-outlined">favorite</span>
+        <p>Your wishlist is empty.</p>
+        <a href="{% url 'product_listing' %}" class="btn-view" style="margin-top:1rem">Browse Products</a>
+      </div>
+    {% endif %}
+  </div>
+
+</body>
+</html>

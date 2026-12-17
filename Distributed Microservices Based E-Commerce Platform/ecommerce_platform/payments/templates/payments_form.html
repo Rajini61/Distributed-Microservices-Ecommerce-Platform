@@ -1,0 +1,187 @@
+{% extends "dashboards/admin/base.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopZen - Payment Methods</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/minimalist-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dashboards/admin.css' %}">
+</head>
+<body>
+    <div class="dashboard-container">
+        {% include "dashboards/admin/sidebar.html" %}
+        
+        <div class="dashboard-main">
+            <nav class="dashboard-nav">
+                <div class="nav-header">
+                    <span class="nav-brand">
+                        <i class="fi-tienda"></i> ShopZen Admin
+                    </span>
+                </div>
+                
+                <div class="nav-search">
+                    <input type="text" placeholder="Search..." id="nav-search">
+                    <button class="search-btn"><i class="fi-search"></i></button>
+                </div>
+                
+                <div class="nav-user">
+                    <span class="user-name">{{ user.get_full_name|default:user.email }}</span>
+                    <button class="user-profile"><i class="fi-user"></i></button>
+                    <div class="user-dropdown">
+                        <a href="{% url 'profile' %}">Profile</a>
+                        <a href="{% url 'logout' %}">Logout</a>
+                    </div>
+                </div>
+            </nav>
+            
+            <main class="dashboard-content">
+                {% block content %}
+                <div class="p-8">
+                    <h2 class="font-headline-md text-on-surface mb-6">Payment Methods</h2>
+                    
+                    {% if messages %}
+                    <div class="mb-4">
+                        {% for message in messages %}
+                        <div class="p-3 rounded mb-2 {% if message.tags == 'success' %}bg-surface-container-low text-on-surface{% elif message.tags == 'error' %}bg-error-container text-on-error{% elif message.tags == 'info' %}bg-surface-container-low text-on-surface{% endif %}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if pending_orders %}
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                        <div class="card panel rounded-xl bg-surface-container-lowest p-6 shadow-sm">
+                            <h3 class="font-headline-sm text-on-surface mb-4">Order Summary</h3>
+                            <p class="text-on-surface-variant mb-2">Customer: {{ user.get_full_name|default:user.email }}</p>
+                            <p class="text-on-surface-variant mb-2">Pending Order(s)</p>
+                            
+                            {% for order in pending_orders %}
+                            <div class="p-3 rounded bg-surface-container-low mb-3">
+                                <p class="font-medium text-on-surface"><strong>Order:</strong> {{ order.order_id }}</p>
+                                <p class="font-medium text-on-surface"><strong>Product:</strong> {{ order.product_name }}</p>
+                                <p class="font-medium text-on-surface"><strong>Quantity:</strong> {{ order.quantity }}</p>
+                                <p class="font-medium text-on-surface"><strong>Amount:</strong> ₹{{ order.product_id.price }}</p>
+                            </div>
+                            {% empty %}
+                            <p class="text-on-surface-variant">No pending orders found.</p>
+                            {% endfor %}
+                            </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-6">
+                        <p class="text-on-surface-variant">No pending orders available for payment.</p>
+                        <p class="text-on-surface-variant mt-2">Please add items to your cart and checkout first.</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Payment Methods Form -->
+                        <div class="card panel rounded-xl bg-surface-container-lowest p-6 shadow-sm">
+                            <h3 class="font-headline-sm text-on-surface mb-4">Select Payment Method</h3>
+                            
+                            <form method="POST" class="space-y-4">
+                                {% csrf_token %}
+                                
+                                <input type="hidden" name="order_id" value="{{ pending_orders.0.id if pending_orders else '' }}">
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-on-surface mb-2">Payment Method</label>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center gap-2 rounded-lg p-2 cursor-pointer select-none bg-surface-container-low hover:bg-surface-container-high transition-colors select-radio">
+                                            <input type="radio" name="payment_type" value="cod" class="select-input hidden">
+                                            <div class="w-8 h-8 rounded-lg flex items-center justify-center border-2 border-primary-container">
+                                                <span class="material-symbols-outlined text-primary"> payment </span>
+                                            </div>
+                                            <span>Cash on Delivery (COD)</span>
+                                        </label>
+                                        
+                                        <label class="flex items-center gap-2 rounded-lg p-2 cursor-pointer select-none bg-surface-container-low hover:bg-surface-container-high transition-colors select-radio">
+                                            <input type="radio" name="payment_type" value="upi" class="select-input hidden">
+                                            
+                                            <div class="w-8 h-8 rounded-lg flex items-center justify-center border-2 border-primary-container">
+                                                <span class="material-symbols-outlined text-primary"> picture_as_pdf </span>
+                                            </div>
+                                            <span>UPI</span>
+                                            <input type="text" name="upi_id" placeholder="enter your UPI ID" class="input-field w-full pt-1 pb-1 border rounded text-on-surface-variant">
+                                        </label>
+                                        
+                                        <label class="flex items-center gap-2 rounded-lg p-2 cursor-pointer select-none bg-surface-container-low hover:bg-surface-container-high transition-colors select-radio">
+                                            <input type="radio" name="payment_type" value="credit_card" class="select-input hidden">
+                                            
+                                            <div class="w-8 h-8 rounded-lg flex items-center justify-center border-2 border-primary-container">
+                                                <span class="material-symbols-outlined text-primary"> credit_card </span>
+                                            </div>
+                                            <span>Credit/Debit Card</span>
+                                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                                <input type="text" name="card_number" placeholder="Card ending in XXXX" class="input-field w-full pt-1 pb-1 border rounded text-on-surface-variant" maxlength="4">
+                                                <input type="text" name="cardholder_name" placeholder="Cardholder Name" class="input-field w-full pt-1 pb-1 border rounded text-on-surface-variant">
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                                <input type="text" name="expiry_date" placeholder="MM/YY" class="input-field w-full pt-1 pb-1 border rounded text-on-surface-variant" maxlength="5">
+                                                <input type="text" name="cvv" placeholder="CVV" class="input-field w-full pt-1 pb-1 border rounded text-on-surface-variant" maxlength="3">
+                                            </div>
+                                        </label>
+                                        
+                                        <label class="flex items-center gap-2 rounded-lg p-2 cursor-pointer select-none bg-surface-container-low hover:bg-surface-container-high transition-colors select-radio">
+                                            <input type="radio" name="payment_type" value="net_banking" class="select-input hidden">
+                                            
+                                            <div class="w-8 h-8 rounded-lg flex items-center justify-center border-2 border-primary-container">
+                                                <span class="material-symbols-outlined text-primary"> undo </span>
+                                            </div>
+                                            <span>Net Banking</span>
+                                            <select name="bank_name" class="select-input block w-full pt-1 pb-1 border rounded text-on-surface-variant">
+                                                <option value="">Select Bank</option>
+                                                <option value="State Bank of India">State Bank of India</option>
+                                                <option value="HDFC Bank">HDFC Bank</option>
+                                                <option value="ICICI Bank">ICICI Bank</option>
+                                                <option value="Axis Bank">Axis Bank</option>
+                                                <option value="Punjab National Bank">Punjab National Bank</option>
+                                            </select>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" name="pay_now" class="button primary w-full py-2.5 rounded-lg font-medium text-on-primary text-center hover:opacity-90 transition-opacity">
+                                    <span class="material-symbols-outlined text-[18px]"> pay </span>
+                                    Pay Now
+                                </button>
+                                <button type="submit" name="place_order" class="button secondary w-full py-2.5 rounded-lg font-medium text-on-surface text-center hover:bg-surface-container-high transition-colors">
+                                    <span class="material-symbols-outlined text-[18px]"> storefront </span>
+                                    Place Order (COD)
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- Payment Status Sidebar -->
+                        {% if payments %}
+                        <div class="card panel rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+                            <h3 class="font-headline-sm text-on-surface mb-3">Payment Status</h3>
+                            <p class="text-on-surface-text-sm text-on-surface-variant mb-2">Recent Transactions</p>
+                            <div class="space-y-1">
+                                {% for payment in payments|slice:":3" %}
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span class="w-2 h-2 rounded-full {% if payment.status == 'Success' %}bg-success{% elif payment.status == 'Pending' %}bg-warning{% endif %}"></span>
+                                    <span class="font-xs text-on-surface-variant">{{ payment.payment_type }}</span>
+                                </div>
+                                {% empty %}
+                                <span class="text-on-surface-variant">No payments yet.</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% block footer %}
+                    <div class="mt-8 pt-8 border-t text-on-surface-variant">
+                        <p>ShopZen - Secure Payment Processing</p>
+                    </div>
+                    {% endblock %}
+                </div>
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

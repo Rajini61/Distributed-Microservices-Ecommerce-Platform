@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Order - ShopZen</title>
+</head>
+<body>
+
+    <h1>Add New Order</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>Order ID:</label>
+        {{ form.order_id }}
+        <br><br>
+
+        <label>Product ID:</label>
+        {{ form.product_id }}
+        <br><br>
+
+        <label>User ID:</label>
+        {{ form.user_id }}
+        <br><br>
+
+        <label>Order Status:</label>
+        {{ form.order_status }}
+        <br><br>
+
+        <label>Quantity:</label>
+        {{ form.quantity }}
+        <br><br>
+
+        <label>Product Name:</label>
+        {{ form.product_name }}
+        <br><br>
+
+        <label>Product Review:</label>
+        {{ form.product_review }}
+        <br><br>
+
+        <label>Product Image:</label>
+        {{ form.product_image }}
+        <br><br>
+
+        <label>Cart ID:</label>
+        {{ form.cart_id }}
+        <br><br>
+
+        <label>Cart Status:</label>
+        {{ form.cart_status }}
+        <br><br>
+
+        <label>About:</label>
+        {{ form.about }}
+        <br><br>
+
+        <label>Rating:</label>
+        {{ form.rating }}
+        <br><br>
+
+        <label>Help:</label>
+        {{ form.help }}
+        <br><br>
+
+        <label>Contact Us:</label>
+        {{ form.contact_us }}
+        <br><br>
+
+        <button type="submit">Save Order</button>
+
+    </form>
+
+    <br>
+    <a href="{% url 'order_list' %}">View All Orders</a>
+
+</body>
+</html>

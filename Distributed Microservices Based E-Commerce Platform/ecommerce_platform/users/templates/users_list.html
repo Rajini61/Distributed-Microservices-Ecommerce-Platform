@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopZen - Users List</title>
+</head>
+<body>
+
+    <h1>ShopZen Registered Users</h1>
+
+    <a href="{% url 'user_create' %}">Add New User</a>
+
+    <br><br>
+
+    <table border="1" cellpadding="10">
+
+        <thead>
+            <tr>
+                <th>User ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Address</th>
+                <th>Role</th>
+                <th>Business Name</th>
+                <th>Business Type</th>
+                <th>Business Address</th>
+                <th>GST Number</th>
+                <th>Vendor Status</th>
+                <th>Bank Name</th>
+                <th>IFSC Code</th>
+                <th>Active</th>
+                <th>Verified</th>
+                <th>Date Joined</th>
+                <th>Created At</th>
+                <th>Updated At</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for user in users %}
+
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.firstname }}</td>
+                <td>{{ user.lastname }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.mobile }}</td>
+                <td>{{ user.address }}</td>
+                <td>{{ user.role }}</td>
+                <td>{{ user.business_name }}</td>
+                <td>{{ user.business_type }}</td>
+                <td>{{ user.business_address }}</td>
+                <td>{{ user.gst_number }}</td>
+                <td>{{ user.vendor_status }}</td>
+                <td>{{ user.bank_name }}</td>
+                <td>{{ user.ifsc_code }}</td>
+                <td>{{ user.is_active }}</td>
+                <td>{{ user.is_verified }}</td>
+                <td>{{ user.date_joined }}</td>
+                <td>{{ user.created_at }}</td>
+                <td>{{ user.updated_at }}</td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="20">No users registered yet.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</body>
+</html>

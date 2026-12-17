@@ -1,0 +1,292 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>New ShopZen order {{ order_id }} for your products</title>
+<style>
+  body { margin: 0 !important; padding: 0 !important; width: 100% !important; background: #F3F6FF; }
+  table { border-collapse: collapse; }
+  img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+  a { color: #2453E8; }
+  .show-sm { display: none !important; }
+  @media screen and (max-width: 620px) {
+    .shell { padding: 12px 8px !important; }
+    .card { border-radius: 14px !important; }
+    .pad { padding: 20px 16px !important; }
+    .head-pad { padding: 16px 14px !important; }
+    .head-cell { display: block !important; width: 100% !important; text-align: left !important; padding-top: 10px !important; }
+    .hero-pad { padding: 22px 18px !important; }
+    .h1 { font-size: 22px !important; line-height: 29px !important; }
+    .hero-icon { margin: 0 0 12px 0 !important; }
+    .stack { display: block !important; width: 100% !important; padding: 10px 0 !important; border-bottom: 1px solid #DCE5FF !important; }
+    .stack-last { border-bottom: 0 !important; }
+    .cell-img { width: 64px !important; padding: 10px 0 0 0 !important; }
+    .cell-name { padding-top: 4px !important; }
+    .num { text-align: left !important; padding: 2px 0 !important; }
+    .head-right { text-align: left !important; }
+    .total-row { display: block !important; width: 100% !important; padding: 4px 0 !important; }
+    .hide-sm { display: none !important; }
+    .show-sm { display: block !important; }
+    .half { display: block !important; width: 100% !important; padding-bottom: 12px !important; }
+    .half-last { padding-bottom: 0 !important; }
+  }
+</style>
+</head>
+
+<body style="margin:0; padding:0; background:#F3F6FF; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;">
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F6FF;">
+    <tr>
+      <td align="center" class="shell" style="padding:28px 14px;">
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="card"
+               style="max-width:640px; background:#FFFFFF; border:1px solid #DCE5FF; border-radius:18px; overflow:hidden;">
+
+          {# ================= BLUE ACCENT ================= #}
+          <tr>
+            <td style="background:#2453E8; height:5px; font-size:0; line-height:0;">&nbsp;</td>
+          </tr>
+
+          {# ================= HEADER ================= #}
+          <tr>
+            <td class="head-pad" style="background:#FFFFFF; padding:22px 26px; border-bottom:1px solid #DCE5FF;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="head-cell" style="vertical-align:middle;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle; padding-right:14px;">
+                          {% if logo_url %}
+                            <img src="{{ logo_url }}" width="52" height="52" alt="ShopZen"
+                                 style="display:block; width:52px; height:52px; border-radius:14px; background:#E8F0FF; padding:6px; border:1px solid #DCE5FF;">
+                          {% else %}
+                            <div style="width:52px; height:52px; border-radius:14px; background:#2453E8; color:#FFFFFF; font-size:22px; font-weight:800; text-align:center; line-height:52px;">S</div>
+                          {% endif %}
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <div style="color:#172554; font-size:22px; font-weight:800; letter-spacing:.06em; line-height:26px;">SHOPZEN</div>
+                          <div style="color:#2453E8; font-size:10px; font-weight:700; letter-spacing:.22em; line-height:14px; padding-top:2px;">FASHION &amp; LIFESTYLE</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td class="head-cell head-right" align="right" style="vertical-align:middle;">
+                    <div style="display:inline-block; padding:6px 14px; background:#E8F0FF; border:1px solid #DCE5FF; border-radius:999px; color:#2453E8; font-size:12px; font-weight:800; letter-spacing:.04em;">New order</div>
+                    <div style="color:#172554; font-size:14px; font-weight:700; padding-top:6px;">{{ order_id }}</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# ================= BLUE CONFIRMATION BANNER ================= #}
+          <tr>
+            <td class="hero-pad" style="background:#2453E8; padding:28px 26px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="hero-icon" width="56" valign="top" style="padding-right:16px;">
+                    <div style="width:52px; height:52px; border-radius:999px; background:#FFFFFF; color:#2453E8; font-size:24px; font-weight:800; text-align:center; line-height:52px;">&#9733;</div>
+                  </td>
+                  <td valign="top">
+                    <h1 class="h1" style="margin:0 0 8px; color:#FFFFFF; font-size:26px; line-height:34px; font-weight:800;">New order received!</h1>
+                    <p style="margin:0; color:#E8F0FF; font-size:15px; line-height:23px;">
+                      Hi {{ first_name }}, a customer just ordered one of your products on ShopZen. Order {{ order_id }} is waiting for you to process.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# ================= BODY ================= #}
+          <tr>
+            <td class="pad" style="padding:26px;">
+
+              {# ---- order summary card ---- #}
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="background:#FFFFFF; border:1px solid #DCE5FF; border-radius:14px; margin:0 0 18px;">
+                <tr>
+                  <td style="padding:20px;">
+                    <div style="color:#2453E8; font-size:11px; font-weight:800; letter-spacing:.14em; padding-bottom:14px;">ORDER SUMMARY</div>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="50%" valign="top" class="half" style="padding:0 10px 14px 0;">
+                          <div style="color:#64748B; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;">Order ID</div>
+                          <div style="color:#172554; font-size:16px; font-weight:800; padding-top:4px;">{{ order_id }}</div>
+                        </td>
+                        <td width="50%" valign="top" class="half half-last" style="padding:0 0 14px 10px;">
+                          <div style="color:#64748B; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;">Order Date</div>
+                          <div style="color:#172554; font-size:15px; font-weight:700; padding-top:4px;">{{ order_date }}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td width="50%" valign="top" class="half" style="padding:0 10px 14px 0;">
+                          <div style="color:#64748B; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;">Order Status</div>
+                          <div style="color:#2453E8; font-size:15px; font-weight:800; padding-top:4px;">{{ order_status }}</div>
+                        </td>
+                        <td width="50%" valign="top" class="half half-last" style="padding:0 0 14px 10px;">
+                          <div style="color:#64748B; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;">Payment Method</div>
+                          <div style="color:#172554; font-size:15px; font-weight:700; padding-top:4px;">{{ payment_method }}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td width="50%" valign="top" class="half" style="padding:0 10px 0 0;">
+                          <div style="color:#64748B; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;">Payment Status</div>
+                          <div style="color:#2453E8; font-size:15px; font-weight:800; padding-top:4px;">{{ payment_status }}</div>
+                        </td>
+                        <td width="50%" valign="top" class="half half-last" style="padding:0 0 0 10px;">
+                          <div style="color:#64748B; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;">Total Amount</div>
+                          <div style="color:#2453E8; font-size:19px; font-weight:800; padding-top:2px;">{{ total_display }}</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              {# ---- product details card (only this vendor's products) ---- #}
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="background:#FFFFFF; border:1px solid #DCE5FF; border-radius:14px; margin:0 0 18px;">
+                <tr>
+                  <td style="padding:20px;">
+                    <div style="color:#2453E8; font-size:11px; font-weight:800; letter-spacing:.14em; padding-bottom:14px;">PRODUCT DETAILS</div>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <thead>
+                        <tr style="background:#E8F0FF;">
+                          <th align="left" style="padding:10px 12px; color:#2453E8; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; border-radius:8px 0 0 8px;">Product</th>
+                          <th align="left" class="hide-sm" style="padding:10px 12px; color:#2453E8; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;">Brand</th>
+                          <th align="center" style="padding:10px 12px; color:#2453E8; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;">Qty</th>
+                          <th align="right" style="padding:10px 12px; color:#2453E8; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;">Unit Price</th>
+                          <th align="right" style="padding:10px 12px; color:#2453E8; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; border-radius:0 8px 8px 0;">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {% for row in rows %}
+                          <tr>
+                            <td class="stack" style="padding:14px 12px; border-bottom:1px solid #DCE5FF; vertical-align:middle;">
+                              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                <tr>
+                                  <td class="cell-img" width="56" valign="top" style="padding-right:12px;">
+                                    {% if row.image_url %}
+                                      <img src="{{ row.image_url }}" width="52" height="52" alt="{{ row.name }}"
+                                           style="display:block; width:52px; height:52px; border-radius:10px; object-fit:cover; background:#E8F0FF; border:1px solid #DCE5FF;">
+                                    {% else %}
+                                      <div style="width:52px; height:52px; border-radius:10px; background:#E8F0FF; border:1px solid #DCE5FF; text-align:center; color:#2453E8; font-size:10px; line-height:52px; font-weight:700;">IMG</div>
+                                    {% endif %}
+                                  </td>
+                                  <td class="cell-name" valign="top">
+                                    <div style="color:#172554; font-size:15px; font-weight:700; line-height:20px;">{{ row.name }}</div>
+                                    <div class="show-sm" style="color:#64748B; font-size:12px; padding-top:3px;">{{ row.brand }}</div>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                            <td class="stack hide-sm" style="padding:14px 12px; border-bottom:1px solid #DCE5FF; color:#64748B; font-size:14px; vertical-align:middle;">{{ row.brand }}</td>
+                            <td class="stack num" style="padding:14px 12px; border-bottom:1px solid #DCE5FF; color:#64748B; font-size:14px; text-align:center; vertical-align:middle;"><span class="show-sm" style="color:#64748B;">Qty: </span>{{ row.qty }}</td>
+                            <td class="stack num" style="padding:14px 12px; border-bottom:1px solid #DCE5FF; color:#64748B; font-size:14px; text-align:right; vertical-align:middle;"><span class="show-sm" style="color:#64748B;">Unit price: </span>{{ row.unit_price_display }}</td>
+                            <td class="stack num" style="padding:14px 12px; border-bottom:1px solid #DCE5FF; color:#172554; font-size:14px; font-weight:700; text-align:right; vertical-align:middle;"><span class="show-sm" style="color:#64748B;">Total: </span>{{ row.line_total_display }}</td>
+                          </tr>
+                        {% endfor %}
+                      </tbody>
+                    </table>
+
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;">
+                      <tr>
+                        <td class="total-row" style="padding:0;">
+                          <div style="color:#172554; font-size:16px; font-weight:800;">Order total</div>
+                        </td>
+                        <td align="right" class="total-row" style="padding:0;">
+                          <div style="color:#2453E8; font-size:18px; font-weight:800;">{{ total_display }}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="total-row" colspan="2" style="padding:6px 0 0;">
+                          <div style="color:#64748B; font-size:13px; font-weight:600;">{{ total_quantity }} item{{ total_quantity|pluralize }} to fulfil</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              {# ---- customer information card ---- #}
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                     style="background:#FFFFFF; border:1px solid #DCE5FF; border-radius:14px; margin:0 0 18px;">
+                <tr>
+                  <td style="padding:20px;">
+                    <div style="color:#2453E8; font-size:11px; font-weight:800; letter-spacing:.14em; padding-bottom:14px;">CUSTOMER INFORMATION</div>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="34" valign="top" style="padding:0 0 12px 0;">
+                          <div style="width:26px; height:26px; border-radius:8px; background:#E8F0FF; color:#2453E8; font-size:13px; font-weight:800; text-align:center; line-height:26px;">&#9673;</div>
+                        </td>
+                        <td valign="top" style="padding:0 0 12px 0;">
+                          <div style="color:#64748B; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;">Customer name</div>
+                          <div style="color:#172554; font-size:14px; font-weight:700; padding-top:2px;">{{ customer_name }}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="padding:0 0 12px 0;">
+                          <div style="width:26px; height:26px; border-radius:8px; background:#E8F0FF; color:#2453E8; font-size:13px; font-weight:800; text-align:center; line-height:26px;">&#9993;</div>
+                        </td>
+                        <td valign="top" style="padding:0 0 12px 0;">
+                          <div style="color:#64748B; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;">Email address</div>
+                          <div style="color:#172554; font-size:14px; font-weight:700; padding-top:2px; word-break:break-word;">{{ customer_email }}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="padding:0 0 12px 0;">
+                          <div style="width:26px; height:26px; border-radius:8px; background:#E8F0FF; color:#2453E8; font-size:13px; font-weight:800; text-align:center; line-height:26px;">&#9742;</div>
+                        </td>
+                        <td valign="top" style="padding:0 0 12px 0;">
+                          <div style="color:#64748B; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;">Phone number</div>
+                          <div style="color:#172554; font-size:14px; font-weight:700; padding-top:2px;">{{ customer_phone }}</div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td valign="top" style="padding:0;">
+                          <div style="width:26px; height:26px; border-radius:8px; background:#E8F0FF; color:#2453E8; font-size:13px; font-weight:800; text-align:center; line-height:26px;">&#9670;</div>
+                        </td>
+                        <td valign="top" style="padding:0;">
+                          <div style="color:#64748B; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;">Delivery address</div>
+                          <div style="color:#172554; font-size:14px; font-weight:700; padding-top:2px;">{{ address }}</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0; color:#64748B; font-size:14px; line-height:22px;">
+                Please open your vendor dashboard to process this order and update its status so the customer can track it.
+              </p>
+
+            </td>
+          </tr>
+
+          {# ================= FOOTER ================= #}
+          <tr>
+            <td class="pad" style="background:#F3F6FF; border-top:1px solid #DCE5FF; padding:26px; text-align:center;">
+              <div style="color:#172554; font-size:16px; font-weight:800;">Thank you for partnering with ShopZen!</div>
+              <div style="color:#64748B; font-size:13px; line-height:21px; padding-top:6px;">We appreciate your partnership.</div>
+              <div style="color:#172554; font-size:14px; line-height:22px; padding-top:16px;">
+                With love,<br><strong>The ShopZen Team</strong>
+              </div>
+              <div style="color:#94A3B8; font-size:11px; line-height:18px; padding-top:16px;">
+                SHOPZEN &middot; FASHION &amp; LIFESTYLE<br>
+                This is an automated message. Please do not reply to this email.
+              </div>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

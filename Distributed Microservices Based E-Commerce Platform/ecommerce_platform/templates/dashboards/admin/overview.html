@@ -1,0 +1,213 @@
+{% extends "dashboards/admin/base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-speedometer"></i> Dashboard</h2>
+    </div>
+    
+    <div class="admin-stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.users|default:0|default:"0"|pluralize }}</div>
+            <div class="stat-icon"><i class="fi-users"></i></div>
+            <span>Users</span>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.vendors|default:0|default:"0"|pluralize }}</div>
+            <div class="stat-icon"><i class="fi-briefcase"></i></div>
+            <span>Vendors</span>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.products|default:0|default:"0"|pluralize }}</div>
+            <div class="stat-icon"><i class="fi-shopping-bag"></i></div>
+            <span>Products</span>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.revenue|default:0|default:"0.00"|pluralize }}</div>
+            <div class="stat-icon"><i class="fi-dollar"></i></div>
+            <span>Revenue</span>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Users -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-users"></i> Recent Users</h2>
+    </div>
+    
+    <div class="users-list">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Joined</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in recent_users %}
+                <tr>
+                    <td>{{ user.get_full_name|default:user.email }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="role-badge {{ user.role|lower }}">{{ user.role|title }}</span></td>
+                    <td>{{ user.date_joined|date:"M d Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Vendors -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-briefcase"></i> Recent Vendors</h2>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Joined</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vendor in pending_vendors %}
+            <tr>
+                <td>{{ vendor.get_full_name|default:vendor.email }}</td>
+                <td>{{ vendor.email }}</td>
+                <td><span class="status-badge pending">Pending</span></td>
+                <td>{{ vendor.date_joined|date:"M d Y" }}</td>
+            </tr>
+            {% empty %}
+            {% endfor %}
+            
+            {% for vendor in all_vendors %}
+            {% if not forloop.first %}
+            <tr>
+                <td>{{ vendor.get_full_name|default:vendor.email }}</td>
+                <td>{{ vendor.email }}</td>
+                <td><span class="status-badge approved">Approved</span></td>
+                <td>{{ vendor.date_joined|date:"M d Y" }}</td>
+            </tr>
+            {% endif %}
+            {% empty %}
+            <tr>
+                <td colspan="4">No vendors found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Recent Products -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-box"></i> Recent Products</h2>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Vendor</th>
+                <th>Price</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in recent_products %}
+            <tr>
+                <td>{{ product.product_name }}</td>
+                <td>{{ vendor_user.get_full_name|default:vendor_user.email }}</td>
+                <td>₹{{ product.price }}</td>
+                <td>{{ product.created_at|date:"M d Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No products found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Recent Orders -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-folder"></i> Recent Orders</h2>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Product</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in recent_orders %}
+            <tr>
+                <td>{{ order.order_id }}</td>
+                <td>{{ order.product_name }}</td>
+                <td>{{ user_id.get_full_name|default:user_id.email }}</td>
+                <td>₹{{ order.total_price|default:0 }}</td>
+                <td><span class="status-badge {{ order.order_status|lower }}">{{ order.order_status }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No orders found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Recent Payments -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-wallet"></i> Recent Payments</h2>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Payment ID</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in recent_payments %}
+            <tr>
+                <td>{{ payment.id }}</td>
+                <td>₹{{ payment.amount }}</td>
+                <td><span class="status-badge {{ payment.status|lower }}">{{ payment.status }}</span></td>
+                <td>{{ payment.created_at|date:"M d Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No payments found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</div>
+{% endblock %}

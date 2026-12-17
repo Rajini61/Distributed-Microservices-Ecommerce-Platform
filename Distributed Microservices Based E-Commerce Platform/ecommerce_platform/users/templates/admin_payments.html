@@ -1,0 +1,57 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+  <h1 class="page-title">Payments</h1>
+  <p class="page-subtitle">Monitor payment transactions and settlements.</p>
+
+  {% if search_query %}
+    <div class="search-results" role="status">
+      <div><div>Showing results for <strong>“{{ search_query }}”</strong></div></div>
+      <a class="clear-search" href="{% url 'admin_payments' %}">Clear search</a>
+    </div>
+  {% endif %}
+
+  <div class="card panel">
+    <div class="panel-header">
+      <div><h2>Transactions</h2><p>{% if search_query %}Payments matching your search{% else %}Latest payment attempts and settlements{% endif %}</p></div>
+    </div>
+    <div class="panel-body table-scroll">
+      {% if recent_payments %}
+        <table>
+          <thead><tr><th>Payment</th><th>Order</th><th>Customer</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Gateway</th><th>Status</th><th>Created</th></tr></thead>
+          <tbody>
+            {% for payment in recent_payments %}
+              <tr>
+                <td>#{{ payment.id }}</td>
+                <td>#{{ payment.order.order_id }}</td>
+                <td>{{ payment.user.email }}</td>
+                <td>₹{{ payment.amount|floatformat:2 }}</td>
+                <td>
+                  {{ payment.get_payment_type_display }}
+                  {% if payment.method_detail %}<br><small style="color:var(--muted)">{{ payment.method_detail }}</small>{% endif %}
+                </td>
+                <td>{{ payment.utr_no|default:"—" }}</td>
+                <td>
+                  {% if payment.gateway %}
+                    {{ payment.gateway|capfirst }}
+                    {% if payment.gateway_order_id %}<br><small style="color:var(--muted)">{{ payment.gateway_order_id }}</small>{% endif %}
+                  {% else %}—{% endif %}
+                </td>
+                <td>
+                  {% if payment.status == 'Success' %}<span class="badge">Success</span>
+                  {% elif payment.status == 'Pending' %}<span class="badge badge-warning">Pending</span>
+                  {% elif payment.status == 'Failed' %}<span class="badge badge-danger">Failed</span>
+                  {% elif payment.status == 'Refunded' %}<span class="badge">Refunded</span>
+                  {% else %}<span class="badge">{{ payment.status }}</span>{% endif %}
+                </td>
+                <td>{{ payment.created_at|date:"d M Y, H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><span class="material-symbols-outlined">payments</span><strong>No payments found</strong><span>{% if search_query %}Try a different search.{% else %}Payments will appear here once checkout activity exists.{% endif %}</span></div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

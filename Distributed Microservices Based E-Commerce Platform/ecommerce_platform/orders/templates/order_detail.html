@@ -1,0 +1,306 @@
+{% extends "dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Order #{{ order.order_id }}{% endblock %}
+{% block heading %}Order #{{ order.order_id }}{% endblock %}
+
+{% block extra_head %}{% include "includes/order_tracking_style.html" %}{% endblock %}
+
+{% block main %}
+  <a class="back-link" href="{% url 'order_tracking' %}">
+    <span class="material-symbols-outlined">arrow_back</span> All orders
+  </a>
+
+  <div class="order-detail-header">
+    <div>
+      <h1>Order #{{ order.order_id }}</h1>
+      <p class="muted">Placed on {{ order.created_at|date:"d M Y, H:i" }}</p>
+    </div>
+    <span class="status-badge status-{{ order.order_status|lower|cut:' ' }}">{{ order.order_status }}</span>
+  </div>
+
+  {% if order.cancel_reason %}
+    <div class="request-banner request-banner--rejected">
+      <span class="material-symbols-outlined">cancel</span>
+      <div>
+        <strong>Order cancelled</strong>
+        <p>
+          Cancelled on {{ order.cancelled_at|date:"d M Y, H:i" }}
+          {% if order.cancelled_at %} &middot; reason: &ldquo;{{ order.cancel_reason }}&rdquo;{% endif %}
+        </p>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if order.request_type %}
+    <div class="request-banner request-banner--{{ order.request_status|lower }}">
+      <span class="material-symbols-outlined">
+        {% if order.request_status == 'Approved' %}check_circle
+        {% elif order.request_status == 'Rejected' %}cancel
+        {% else %}hourglass_top{% endif %}
+      </span>
+      <div>
+        <strong>{{ order.request_type }} request</strong>
+        <p>{{ order.request_status }}{% if order.requested_at %} · raised on {{ order.requested_at|date:"d M Y, H:i" }}{% endif %}</p>
+        {% if order.request_note %}<p class="request-note">&ldquo;{{ order.request_note }}&rdquo;</p>{% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="order-panel">
+    <h2>Tracking</h2>
+    {% include "includes/order_tracking_steps.html" with steps=order.tracking_steps status=order.order_status %}
+    {% if order.tracking_number %}
+      <div class="tracking-number-box">
+        <span class="material-symbols-outlined">local_shipping</span>
+        Tracking number: <strong>{{ order.tracking_number }}</strong>
+      </div>
+    {% elif order.order_status != 'Cancelled' %}
+      <div class="tracking-number-box" style="background:#f8fafc;color:var(--muted);">
+        A tracking number will appear here once your order is shipped.
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="order-panel">
+    <h2>Product details</h2>
+    <div class="tracking-card__body">
+      <div class="product-thumb">
+        {% if order.product_id.product_image %}
+          <img src="{{ order.product_id.product_image.url }}" alt="{{ order.product_name }}">
+        {% else %}
+          <span class="material-symbols-outlined">checkroom</span>
+        {% endif %}
+      </div>
+      <div class="product-info">
+        <h3>{{ order.product_name }}</h3>
+        <p>{{ order.product_id.brand|default:"ShopZen" }}</p>
+        <p>Quantity {{ order.quantity }}</p>
+        {% if order.about %}<p>{{ order.about }}</p>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="order-panel">
+    <h2>Order details</h2>
+    <div class="order-summary-row">
+      <span>Order number</span>
+      <strong>#{{ order.order_id }}</strong>
+    </div>
+    <div class="order-summary-row">
+      <span>Order date</span>
+      <strong>{{ order.created_at|date:"d M Y, H:i" }}</strong>
+    </div>
+    <div class="order-summary-row">
+      <span>Status</span>
+      <strong>{{ order.order_status }}</strong>
+    </div>
+    <div class="order-summary-row">
+      <span>Payment method</span>
+      <strong>Cash on delivery</strong>
+    </div>
+    <div class="order-summary-row">
+      <span>Item total</span>
+      <strong>₹{{ order.product_id.price|floatformat:2 }} &times; {{ order.quantity }}</strong>
+    </div>
+    <div class="order-summary-row order-summary-row--total">
+      <span>Order total</span>
+      <strong>₹{{ line_total|floatformat:2 }}</strong>
+    </div>
+  </div>
+
+  <div class="order-panel">
+    <h2>Order actions</h2>
+    <p class="panel-sub">Cancel this order, or ask for an exchange or a return.</p>
+
+    <div class="service-actions">
+      <form method="post" action="{% url 'order_service_request' order.order_id %}" class="service-form">
+        {% csrf_token %}
+        <input type="hidden" name="request_type" value="exchange">
+        <input type="hidden" name="next" value="{% url 'order_detail' order.order_id %}">
+        <input type="text" name="note" maxlength="500" placeholder="What would you like to exchange? (optional)">
+        <button type="submit" class="button" {% if not order.can_exchange %}disabled{% endif %}>Request exchange</button>
+      </form>
+
+      <form method="post" action="{% url 'order_service_request' order.order_id %}" class="service-form">
+        {% csrf_token %}
+        <input type="hidden" name="request_type" value="return">
+        <input type="hidden" name="next" value="{% url 'order_detail' order.order_id %}">
+        <input type="text" name="note" maxlength="500" placeholder="Reason for return (optional)">
+        <button type="submit" class="button" {% if not order.can_return %}disabled{% endif %}>Request return</button>
+      </form>
+    </div>
+
+    {% if order.order_status == 'Cancelled' %}
+      <button type="button" class="button button-danger" disabled>Cancel order</button>
+      <p class="action-hint">This order has been cancelled and can no longer be cancelled again.</p>
+    {% elif order.can_cancel %}
+      <button type="button" class="button button-danger" id="cancelOrderBtn" data-cancel-order>
+        Cancel order
+      </button>
+      <p class="action-hint">You can cancel this order until it is shipped.</p>
+    {% else %}
+      <button type="button" class="button button-danger" disabled>Cancel order</button>
+      <p class="action-hint">
+        Cancellation is not available once an order is shipped. You can request a return or an exchange instead.
+      </p>
+    {% endif %}
+
+    {% if order.has_open_request %}
+      <p class="action-hint">Your request is being reviewed. We will update the order status once it is processed.</p>
+    {% endif %}
+  </div>
+
+  <div class="order-actions">
+    <a class="button button-primary" href="{% url 'product_listing' %}">Continue shopping</a>
+    <a class="button" href="{% url 'order_tracking' %}">All orders</a>
+  </div>
+
+  {# ===== Cancel order confirmation modal ===== #}
+  <div class="modal-backdrop" id="cancelModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle" aria-describedby="cancelModalQuestion">
+      <div class="modal__header">
+        <h2 id="cancelModalTitle">Cancel order</h2>
+        <button type="button" class="modal__close" data-cancel-close aria-label="Close dialog">&times;</button>
+      </div>
+
+      <div class="modal__body">
+        <p class="modal__question" id="cancelModalQuestion">Are you sure you want to cancel this order?</p>
+
+        <form method="post" action="{% url 'order_service_request' order.order_id %}" id="cancelOrderForm" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="request_type" value="cancel">
+          <input type="hidden" name="next" value="{% url 'order_detail' order.order_id %}">
+
+          <fieldset class="cancel-reasons">
+            <legend>Reason for cancellation</legend>
+            {% for value, label in cancel_reasons %}
+              <label class="cancel-reason" for="reason{{ forloop.counter }}">
+                <input type="radio" id="reason{{ forloop.counter }}" name="reason" value="{{ value }}">
+                <span>{{ label }}</span>
+              </label>
+            {% endfor %}
+          </fieldset>
+
+          <div class="cancel-other" id="cancelOtherWrap" hidden>
+            <label for="otherReason">Please tell us the reason</label>
+            <textarea id="otherReason" name="other_reason" rows="3" maxlength="255" placeholder="Enter your reason for cancelling"></textarea>
+          </div>
+
+          <p class="modal__error" id="cancelError" role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="button" data-cancel-close>Keep Order</button>
+        <button type="button" class="button button-danger" id="confirmCancelBtn">Confirm Cancellation</button>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      'use strict';
+
+      var modal = document.getElementById('cancelModal');
+      var form = document.getElementById('cancelOrderForm');
+      var openButton = document.getElementById('cancelOrderBtn');
+      var confirmButton = document.getElementById('confirmCancelBtn');
+      var otherWrap = document.getElementById('cancelOtherWrap');
+      var otherInput = document.getElementById('otherReason');
+      var errorBox = document.getElementById('cancelError');
+
+      if (!modal || !form || !openButton) {
+        return;
+      }
+
+      var lastFocused = null;
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+      }
+
+      function clearError() {
+        errorBox.textContent = '';
+        errorBox.hidden = true;
+      }
+
+      function selectedReason() {
+        var checked = form.querySelector('input[name="reason"]:checked');
+        return checked ? checked.value : '';
+      }
+
+      function openModal() {
+        lastFocused = document.activeElement;
+        clearError();
+        form.reset();
+        otherWrap.hidden = true;
+        modal.hidden = false;
+        document.body.classList.add('modal-open');
+        var first = form.querySelector('input[name="reason"]');
+        if (first) {
+          first.focus();
+        }
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        document.body.classList.remove('modal-open');
+        clearError();
+        if (lastFocused && typeof lastFocused.focus === 'function') {
+          lastFocused.focus();
+        }
+      }
+
+      openButton.addEventListener('click', openModal);
+
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal || event.target.hasAttribute('data-cancel-close')) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !modal.hidden) {
+          closeModal();
+        }
+      });
+
+      form.addEventListener('change', function (event) {
+        if (event.target.name === 'reason') {
+          clearError();
+          var isOther = selectedReason() === '{{ other_reason }}';
+          otherWrap.hidden = !isOther;
+          if (isOther) {
+            otherInput.focus();
+          }
+        }
+      });
+
+      otherInput.addEventListener('input', clearError);
+
+      confirmButton.addEventListener('click', function () {
+        var reason = selectedReason();
+
+        if (!reason) {
+          showError('Please select a reason for cancelling this order.');
+          return;
+        }
+
+        if (reason === '{{ other_reason }}') {
+          var text = otherInput.value.replace(/^\s+|\s+$/g, '');
+          if (text.length < 3) {
+            showError('Please enter the reason for cancelling this order.');
+            otherInput.focus();
+            return;
+          }
+        }
+
+        form.submit();
+      });
+    })();
+  </script>
+{% endblock %}

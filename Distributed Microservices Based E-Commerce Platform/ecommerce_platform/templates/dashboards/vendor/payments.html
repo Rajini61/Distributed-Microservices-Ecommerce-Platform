@@ -1,0 +1,30 @@
+{% extends "dashboards/vendor/base.html" %}
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-wallet"></i> Payments</h2>
+    </div>
+    
+    <div class="payments-list">
+        {% for payment in payments %}
+        <div class="payment-item">
+            <div class="payment-info">
+                <span class="payment-id">#{{ payment.id }}</span>
+                <span class="payment-date">{{ payment.created_at|date:"M d Y" }}</span>
+            </div>
+            <div class="payment-details">
+                <span class="payment-type">{{ payment.payment_type }}</span>
+                <span class="payment-amount">₹{{ payment.amount }}</span>
+                <span class="payment-status {{ payment.status|lower }}">{{ payment.status }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-payments">
+            <p>No payments found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

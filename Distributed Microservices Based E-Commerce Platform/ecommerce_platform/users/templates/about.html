@@ -1,0 +1,279 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <link href="{% static 'css/about.css' %}?v=2" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="{% url 'home' %}">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="brand__logo">
+        <span class="brand__name">ShopZen</span>
+      </a>
+      <nav class="main-nav">
+        <ul class="nav-links">
+          <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+          <li><a href="{% url 'product_listing' %}" class="{% if request.resolver_match.url_name == 'product_listing' %}active{% endif %}">Products</a></li>
+          <li><a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="{% url 'login' %}" class="btn btn--ghost">Login</a>
+        <a href="{% url 'register' %}" class="btn btn--primary">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="about-main">
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1>About ShopZen</h1>
+        <p>Your Trusted Destination for Smarter Shopping</p>
+        <a href="{% url 'product_listing' %}" class="btn btn--primary btn--large">Explore Products</a>
+      </div>
+      <div class="hero-image">
+        <!-- Image will be added during deployment -->
+        <div class="placeholder-image">
+          <span class="material-symbols-outlined" style="font-size: 80px; color: var(--primary);">storefront</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Who We Are -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Who We Are</h2>
+      </div>
+      <div class="section-content">
+        <p>
+          ShopZen is a distributed microservices-based e-commerce platform developed to provide a seamless online shopping experience. Our platform brings customers, vendors and administrators together through an integrated digital marketplace.
+        </p>
+        <p>
+          We support product discovery, secure shopping, vendor product management, order processing, inventory management, payment processing and platform administration. Built with Django and Django REST Framework, ShopZen combines the reliability of traditional web frameworks with the scalability and flexibility of modern microservices architecture.
+        </p>
+      </div>
+    </section>
+
+    <!-- Our Mission -->
+    <section class="section" style="background-color: var(--surface);">
+      <div class="section-header">
+        <h2>Our Mission</h2>
+      </div>
+      <div class="section-content">
+        <p>
+          Our mission is to simplify online shopping by providing customers with a convenient shopping experience while helping vendors manage and grow their businesses through reliable digital technology. We believe that commerce should be accessible, secure and enjoyable for everyone.
+        </p>
+      </div>
+    </section>
+
+    <!-- Our Vision -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Our Vision</h2>
+      </div>
+      <div class="section-content">
+        <p>
+          Our vision is to build a scalable, flexible and trusted e-commerce ecosystem that connects customers and sellers and supports future digital commerce innovations. We strive to create a platform that evolves with the changing needs of the digital marketplace.
+        </p>
+      </div>
+    </section>
+
+    <!-- Why Choose ShopZen -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Why Choose ShopZen?</h2>
+      </div>
+      <div class="section-content">
+        <div class="cards-grid">
+          <div class="card">
+            <span class="material-symbols-outlined card__icon">star</span>
+            <h3>Easy Shopping</h3>
+            <p>Simple product discovery and purchasing with intuitive search and filtering.</p>
+          </div>
+          <div class="card">
+            <span class="material-symbols-outlined card__icon">people</span>
+            <h3>Trusted Vendors</h3>
+            <p>Vendor registration with administrative approval ensures quality and trust.</p>
+          </div>
+          <div class="card">
+            <span class="material-symbols-outlined card__icon">lock</span>
+            <h3>Secure Payments</h3>
+            <p>Reliable payment processing with multiple options for customer peace of mind.</p>
+          </div>
+          <div class="card">
+            <span class="material-symbols-outlined card__icon">inventory</span>
+            <h3>Real-Time Inventory</h3>
+            <p>Updated stock availability so you never order out-of-stock items.</p>
+          </div>
+          <div class="card">
+            <span class="material-symbols-outlined card__icon">tracking</span>
+            <h3>Order Tracking</h3>
+            <p>Track order progress from purchase to delivery in real-time.</p>
+          </div>
+          <div class="card">
+            <span class="material-symbols-outlined card__icon">grid_arrow</span>
+            <h3>Scalable Platform</h3>
+            <p>Independently organized services for improved maintainability and scalability.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How ShopZen Works -->
+    <section class="section" style="background-color: var(--surface);">
+      <div class="section-header">
+        <h2>How ShopZen Works</h2>
+      </div>
+      <div class="section-content">
+        <ol class="workflow-steps">
+          <li class="workflow-step">
+            <span class="step-number">1</span>
+            <div class="step-content">
+              <h3>Customer Registers or Logs In</h3>
+              <p>Create an account or sign in to access personalized features.</p>
+            </div>
+          </li>
+          <li class="workflow-step">
+            <span class="step-number">2</span>
+            <div class="step-content">
+              <h3>Customer Explores Products</h3>
+              <p>Browse thousands of products across categories, brands and price ranges.</p>
+            </div>
+          </li>
+          <li class="workflow-step">
+            <span class="step-number">3</span>
+            <div class="step-content">
+              <h3>Customer Adds to Cart</h3>
+              <p>Select desired quantities and add products to your shopping cart.</p>
+            </div>
+          </li>
+          <li class="workflow-step">
+            <span class="step-number">4</span>
+            <div class="step-content">
+              <h3>Customer Completes Checkout</h3>
+              <p>Review your order and choose shipping and payment methods.</p>
+            </div>
+          </li>
+          <li class="workflow-step">
+            <span class="step-number">5</span>
+            <div class="step-content">
+              <h3>Customer Makes Payment</h3>
+              <p>Pay securely with your preferred method or choose Cash on Delivery.</p>
+            </div>
+          </li>
+          <li class="workflow-step">
+            <span class="step-number">6</span>
+            <div class="step-content">
+              <h3>Vendor Processes Order</h3>
+              <p>Vendor receives order notification and prepares items for shipment.</p>
+            </div>
+          </li>
+          <li class="workflow-step">
+            <span class="step-number">7</span>
+            <div class="step-content">
+              <h3>Customer Receives Product</h3>
+              <p>Track delivery and receive your order at your doorstep.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Our Platform Users -->
+    <section class="section">
+      <div class="section-header">
+        <h2>Our Platform Users</h2>
+      </div>
+      <div class="section-content">
+        <div class="users-grid">
+          <div class="user-card user-card--customer">
+            <span class="material-symbols-outlined card__icon">people</span>
+            <h3>Customers</h3>
+            <ul>
+              <li>Browse products</li>
+              <li>Add items to cart</li>
+              <li>Place orders</li>
+              <li>Track deliveries</li>
+            </ul>
+          </div>
+          <div class="user-card user-card--vendor">
+            <span class="material-symbols-outlined card__icon">business</span>
+            <h3>Vendors</h3>
+            <ul>
+              <li>Register their businesses</li>
+              <li>Add and manage products</li>
+              <li>Update inventory</li>
+              <li>Manage orders</li>
+            </ul>
+          </div>
+          <div class="user-card user-card--admin">
+            <span class="material-symbols-outlined card__icon">admin_panel_settings</span>
+            <h3>Administrators</h3>
+            <ul>
+              <li>Manage customers</li>
+              <li>Approve vendors</li>
+              <li>Monitor products and orders</li>
+              <li>Manage platform operations</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+      <div class="cta-content">
+        <h2>Start Your Shopping Journey with ShopZen</h2>
+        <p>Discover products, connect with trusted sellers and enjoy convenient online shopping.</p>
+        <div class="cta-buttons">
+          <a href="{% url 'product_listing' %}" class="btn btn--primary btn--large">Explore Products</a>
+          <a href="{% url 'register' %}" class="btn btn--outline btn--large">Create Account</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+    >
+
+</body>
+</html>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="footer__logo">
+        <span>ShopZen</span>
+      </div>
+      <nav class="footer-nav">
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}">Store</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'product_listing' %}">Products</a></li>
+          <li><a href="{% url 'terms' %}">Terms and Conditions</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+        </ul>
+      </nav>
+      <div class="footer-legal">
+        <a href="{% url 'terms' %}">Terms and Conditions</a>
+        <a href="{% url 'privacy' %}">Privacy Policy</a>
+      </div>
+      <div class="footer-copyright">
+        <p>&copy; 2026 ShopZen. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>

@@ -1,0 +1,45 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+  <h1 class="page-title">Catalogue</h1>
+  <p class="page-subtitle">Manage fashion products across all vendors.</p>
+
+  {% if search_query %}
+    <div class="search-results" role="status">
+      <div><div>Showing results for <strong>“{{ search_query }}”</strong></div></div>
+      <a class="clear-search" href="{% url 'admin_catalogue' %}">Clear search</a>
+    </div>
+  {% endif %}
+
+  <div class="card panel">
+    <div class="panel-header">
+      <div><h2>Products</h2><p>{% if search_query %}Products matching your search{% else %}Latest catalogue items across all vendors{% endif %}</p></div>
+    </div>
+    <div class="panel-body table-scroll">
+      {% if recent_products %}
+        <table>
+          <thead><tr><th>Product</th><th>Vendor</th><th>Brand</th><th>Type</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for product in recent_products %}
+              <tr>
+                <td>
+                  <a href="{% url 'product_detail' product.id %}" style="text-decoration:none;color:var(--primary-dark);font-weight:700">{{ product.product_name }}</a>
+                </td>
+                <td>{{ product.user.business_name|default:product.user.email }}</td>
+                <td>{{ product.brand|default:"—" }}</td>
+                <td>{{ product.product_type }}</td>
+                <td>₹{{ product.price }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>
+                  {% if product.is_active %}<span class="badge">Active</span>{% else %}<span class="badge badge-danger">Hidden</span>{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><span class="material-symbols-outlined">inventory_2</span><strong>No products found</strong><span>{% if search_query %}Try a different search.{% else %}Products will appear here once vendors list them.{% endif %}</span></div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

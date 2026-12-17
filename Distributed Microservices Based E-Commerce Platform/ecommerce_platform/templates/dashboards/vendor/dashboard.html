@@ -1,0 +1,116 @@
+{% extends "dashboards/vendor/base.html" %}
+{% block title %}Vendor Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-speedometer"></i> Dashboard</h2>
+    </div>
+    
+    <div class="vendor-stats">
+        <div class="stat-card">
+            <div class="stat-value {{ vendor.products.count|default:0|pluralize }}-plus">
+                <span>{{ vendor.products.count|default:0 }}</span>
+                <span>Products</span>
+            </div>
+            <div class="stat-icon"><i class="fi-shopping-bag"></i></div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value {{ vendor_orders.count|default:0|pluralize }}-plus">
+                <span>{{ vendor_orders.count|default:0 }}</span>
+                <span>Orders</span>
+            </div>
+            <div class="stat-icon"><i class="fi-truck"></i></div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value {{ vendor_payments.count|default:0|pluralize }}-plus">
+                <span>{{ vendor_payments.count|default:0 }}</span>
+                <span>Sales</span>
+            </div>
+            <div class="stat-icon"><i class="fi-dollar"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Products -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-briefcase"></i> Recent Products</h2>
+    </div>
+    
+    <div class="products-list">
+        {% for product in recent_products %}
+        <div class="product-item">
+            <div class="product-image">
+                {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+                {% else %}
+                <span class="placeholder">No Image</span>
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <h3>{{ product.product_name }}</h3>
+                <span class="product-gender">{{ product.gender }}</span>
+                <span class="product-price">₹{{ product.price }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-products">
+            <p>No products found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-folder"></i> Recent Orders</h2>
+    </div>
+    
+    <div class="orders-list">
+        {% for order in recent_orders %}
+        <div class="order-item">
+            <div class="order-info">
+                <span>{{ order.order_id }}</span>
+                <span>{{ order.product_name }}</span>
+            </div>
+            <div class="order-details">
+                <span>{{ order.quantity }}x</span>
+                <span>₹{{ order.product_price|default:0 }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-orders">
+            <p>No orders found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Recent Payments -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-wallet"></i> Recent Payments</h2>
+    </div>
+    
+    <div class="payments-list">
+        {% for payment in recent_payments %}
+        <div class="payment-item">
+            <div class="payment-status {{ payment.status|lower }}">
+                {{ payment.status }}
+            </div>
+            <div class="payment-amount">₹{{ payment.amount }}</div>
+            <div class="payment-date">{{ payment.created_at|date:"M d" }}</div>
+        </div>
+        {% empty %}
+        <div class="no-payments">
+            <p>No payments found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</div>
+{% endblock %}

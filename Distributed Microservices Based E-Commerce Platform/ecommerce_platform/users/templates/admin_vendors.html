@@ -1,0 +1,75 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+  <h1 class="page-title">Vendors</h1>
+  <p class="page-subtitle">Vendor registrations, approvals and shop details.</p>
+
+  {% if search_query %}
+    <div class="search-results" role="status">
+      <div><div>Showing results for <strong>“{{ search_query }}”</strong></div></div>
+      <a class="clear-search" href="{% url 'admin_vendors' %}">Clear search</a>
+    </div>
+  {% endif %}
+
+  <div class="card panel">
+    <div class="panel-header">
+      <div><h2>Pending approvals</h2><p>{% if search_query %}Pending vendors matching your search{% else %}Vendors awaiting review{% endif %}</p></div>
+    </div>
+    <div class="panel-body">
+      {% if pending_vendors %}
+        <div class="vendor-list">
+          {% for vendor in pending_vendors %}
+            <div class="vendor-card">
+              <strong>{{ vendor.firstname }} {{ vendor.lastname }}</strong>
+              <span>{{ vendor.business_name|default:"Business name not provided" }} · GST {{ vendor.gst_number|default:"not provided" }}</span>
+              <span style="margin-top:.3rem;color:var(--muted);font-size:.72rem">Applied on {{ vendor.date_joined|date:"d M Y, H:i" }} · {{ vendor.business_type|default:"Business type not provided" }}</span>
+              <span style="margin-top:.45rem"><span class="badge badge-warning">{{ vendor.vendor_status }}</span> · {{ vendor.email }}</span>
+              <div class="vendor-card__actions">
+                <form method="post" action="{% url 'approve_vendor' vendor.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="button button-primary">Approve</button>
+                </form>
+                <form method="post" action="{% url 'reject_vendor' vendor.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="button button-danger">Reject</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><span class="material-symbols-outlined">verified</span><strong>Approval queue is clear</strong><span>No vendors are waiting for review.</span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card panel" style="margin-top:1rem">
+    <div class="panel-header">
+      <div><h2>All vendors</h2><p>Registered vendor accounts and their current status</p></div>
+    </div>
+    <div class="panel-body table-scroll">
+      {% if all_vendors %}
+        <table>
+          <thead><tr><th>Name</th><th>Business</th><th>Joined</th><th>Status</th><th>Products</th></tr></thead>
+          <tbody>
+            {% for vendor in all_vendors %}
+              <tr>
+                <td>{{ vendor.firstname }} {{ vendor.lastname }}<br><small style="color:var(--muted)">{{ vendor.email }}</small></td>
+                <td>{{ vendor.business_name|default:"—" }}<br><small style="color:var(--muted)">{{ vendor.business_type|default:"—" }}</small></td>
+                <td>{{ vendor.date_joined|date:"d M Y" }}</td>
+                <td>
+                  {% if vendor.vendor_status == 'Approved' %}<span class="badge">Approved</span>
+                  {% elif vendor.vendor_status == 'Pending' %}<span class="badge badge-warning">Pending</span>
+                  {% else %}<span class="badge badge-danger">Rejected</span>{% endif %}
+                </td>
+                <td>{{ vendor.products.count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><span class="material-symbols-outlined">storefront</span><strong>No vendors yet</strong><span>Vendor accounts will appear here once they register.</span></div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

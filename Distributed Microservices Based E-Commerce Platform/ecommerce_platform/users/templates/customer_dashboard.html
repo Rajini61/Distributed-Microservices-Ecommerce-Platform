@@ -1,0 +1,23 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}My account{% endblock %}
+{% block heading %}Welcome back, {{ request.session.user_name }}{% endblock %}
+
+{% block content %}
+  <a class="card" href="{% url 'home' %}">
+    <h2>Continue shopping</h2>
+    <p>Browse the ShopZen storefront.</p>
+  </a>
+  <a class="card" href="{% url 'products' %}">
+    <h2>Products</h2>
+    <p>See everything available in the store.</p>
+  </a>
+  <a class="card" href="{% url 'order_tracking' %}">
+    <h2>Track orders</h2>
+    <p>See the tracking status of every order you placed.</p>
+  </a>
+  <a class="card" href="{% url 'profile' %}">
+    <h2>My profile</h2>
+    <p>Update your details and password.</p>
+  </a>
+{% endblock %}

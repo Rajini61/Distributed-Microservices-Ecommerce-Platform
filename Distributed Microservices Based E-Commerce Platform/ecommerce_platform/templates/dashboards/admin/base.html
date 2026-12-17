@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopZen Admin{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/minimalist-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dashboards/admin.css' %}">
+</head>
+<body>
+    <div class="dashboard-container">
+        {% include "dashboards/admin/sidebar.html" %}
+        
+        <div class="dashboard-main">
+            <nav class="dashboard-nav">
+                <div class="nav-header">
+                    <span class="nav-brand">
+                        <i class="fi-tienda"></i> ShopZen Admin
+                    </span>
+                </div>
+                
+                <div class="nav-search">
+                    <input type="text" placeholder="Search..." id="nav-search">
+                    <button class="search-btn"><i class="fi-search"></i></button>
+                </div>
+                
+                <div class="nav-user">
+                    <span class="user-name">{{ request.session.user_name|default:'Administrator' }}</span>
+                    <button class="user-profile"><i class="fi-user"></i></button>
+                    <div class="user-dropdown">
+                        <a href="{% url 'profile' %}">Profile</a>
+                        <a href="{% url 'logout' %}">Logout</a>
+                    </div>
+                </div>
+            </nav>
+            
+            <main class="dashboard-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

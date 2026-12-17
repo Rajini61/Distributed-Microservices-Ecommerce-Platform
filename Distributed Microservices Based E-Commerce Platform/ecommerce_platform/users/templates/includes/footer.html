@@ -1,0 +1,47 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="footer__logo">
+      <span>ShopZen</span>
+      <p class="footer-brand-desc">Your trusted destination for smarter and easier online shopping.</p>
+    </div>
+    <nav class="footer-nav">
+      <ul class="footer-links">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'about' %}">About Us</a></li>
+        <li><a href="{% url 'contact' %}">Contact Us</a></li>
+      </ul>
+    </nav>
+    <div class="footer-support">
+      <h4 class="footer-support-title">Customer Support</h4>
+      <ul class="footer-support-links">
+        <li><a href="#">Help & FAQ</a></li>
+        <li><a href="#">Order Tracking</a></li>
+        <li><a href="#">Returns & Refunds</a></li>
+        <li><a href="#">Contact Support</a></li>
+      </ul>
+    </div>
+    <div class="footer-shopping">
+      <h4 class="footer-shopping-title">Shopping</h4>
+      <ul class="footer-shopping-links">
+        <li><a href="{% url 'product_listing' %}">Products</a></li>
+        {% if user.is_authenticated %}
+          {% if user.role == 'customer' %}
+            <li><a href="{% url 'customer_dashboard' %}">My Orders</a></li>
+          {% elif user.role == 'vendor' %}
+            <li><a href="{% url 'vendor_dashboard' %}">Vendor Dashboard</a></li>
+          {% endif %}
+        {% endif %}
+        <li><a href="{% url 'payments:payment_list' %}">Payments</a></li>
+      </ul>
+    </div>
+    <div class="footer-legal">
+      <a href="{% url 'terms' %}">Terms and Conditions</a>
+      <a href="{% url 'privacy' %}">Privacy Policy</a>
+    </div>
+    <div class="footer-copyright">
+      <p>&copy; 2026 ShopZen. All rights reserved.</p>
+    </div>
+  </div>
+</footer>

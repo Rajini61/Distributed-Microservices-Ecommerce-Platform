@@ -1,0 +1,384 @@
+/* ShopZen – Become a Vendor page */
+
+:root {
+  --white: #ffffff;
+  --surface-container-low: #eaf0fc;
+}
+
+.vendor-main {
+  background-color: var(--surface);
+}
+
+/* Hero */
+.vendor-hero {
+  position: relative;
+}
+
+.vendor-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vendor-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--primary-dark);
+  border: 1px solid var(--primary);
+}
+
+.btn--outline:hover {
+  background: var(--primary-soft);
+  transform: translateY(-2px);
+}
+
+.btn--large {
+  padding: 0.9rem 1.75rem;
+  font-size: 0.95rem;
+}
+
+/* Shared sections */
+.vendor-section {
+  padding: 4.5rem 2rem;
+}
+
+.vendor-section .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.vendor-section-head {
+  max-width: 720px;
+  margin: 0 auto 2.5rem;
+  text-align: center;
+}
+
+.vendor-section-head h2 {
+  margin: 0 0 0.6rem;
+  color: var(--ink);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.vendor-section-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Benefits */
+.vendor-benefits {
+  background: var(--surface);
+}
+
+.vendor-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.vendor-benefit {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--white);
+  box-shadow: 0 4px 16px rgba(23, 32, 51, 0.04);
+}
+
+.vendor-benefit .material-symbols-outlined {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1rem;
+  border-radius: 0.8rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 1.4rem;
+}
+
+.vendor-benefit h3 {
+  margin: 0 0 0.4rem;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.vendor-benefit p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Steps */
+.vendor-steps {
+  background: var(--surface-high);
+}
+
+.vendor-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  counter-reset: vendor-step;
+}
+
+.vendor-step {
+  position: relative;
+  padding: 1.5rem 1.5rem 1.5rem 4rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--white);
+}
+
+.vendor-step::before {
+  counter-increment: vendor-step;
+  content: counter(vendor-step);
+  position: absolute;
+  top: 1.4rem;
+  left: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.vendor-step h3 {
+  margin: 0 0 0.35rem;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.vendor-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Application */
+.vendor-application {
+  background: var(--surface-high);
+}
+
+.vendor-application .card {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.vendor-application .card-body {
+  padding: 2rem;
+}
+
+.vendor-application .form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.vendor-application .form-control {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--white);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.vendor-application .form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.vendor-application textarea.form-control {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.vendor-application select.form-control {
+  cursor: pointer;
+}
+
+.vendor-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.9fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.vendor-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.vendor-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.vendor-field--full {
+  grid-column: 1 / -1;
+}
+
+.vendor-field .req {
+  color: var(--danger);
+}
+
+.vendor-help {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.vendor-form-note {
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.vendor-form-actions {
+  margin-top: 1.5rem;
+}
+
+.vendor-alert {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.vendor-alert--error {
+  border-color: #ffd6d3;
+  background: #fff1f0;
+  color: #b42318;
+}
+
+.vendor-alert--success {
+  border-color: #c9ead8;
+  background: #e9f7ef;
+  color: #1b6b3a;
+}
+
+.vendor-alert--info {
+  border-color: var(--primary-soft);
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+}
+
+/* Aside */
+.vendor-aside-card {
+  position: sticky;
+  top: 8rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.vendor-aside-card h3 {
+  margin: 0 0 0.75rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.vendor-aside-list {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.vendor-aside-card p {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.vendor-aside-card p:last-child {
+  margin-bottom: 0;
+}
+
+.vendor-aside-card a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vendor-aside-card a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .vendor-benefits-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vendor-steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vendor-form-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .vendor-aside-card {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .vendor-section {
+    padding: 3rem 1rem;
+  }
+
+  .vendor-section .container {
+    padding: 0 1rem;
+  }
+
+  .vendor-section-head h2 {
+    font-size: 1.6rem;
+  }
+
+  .vendor-benefits-grid,
+  .vendor-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

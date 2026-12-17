@@ -1,0 +1,107 @@
+{% extends "dashboards/vendor/base.html" %}
+{% block title %}Vendor Overview{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-speedometer"></i> Dashboard</h2>
+    </div>
+    
+    <div class="vendor-stats">
+        {% with vendor=vendor %}
+        <div class="stat-card">
+            <div class="stat-value {{ products.count|default:0|pluralize }}-plus">
+                <span>{{ products.count|default:0 }}</span>
+                <span>Products</span>
+            </div>
+            <div class="stat-icon"><i class="fi-shopping-bag"></i></div>
+            <span>Your Products</span>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value {{ vendor_orders.count|default:0|pluralize }}-plus">
+                <span>{{ vendor_orders.count|default:0 }}</span>
+                <span>Orders</span>
+            </div>
+            <div class="stat-icon"><i class="fi-truck"></i></div>
+            <span>Total Orders</span>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value {{ vendor_payments.count|default:0|pluralize }}-plus">
+                <span>{{ vendor_payments.count|default:0 }}</span>
+                <span>Transactions</span>
+            </div>
+            <div class="stat-icon"><i class="fi-dollar"></i></div>
+            <span>Revenue</span>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value {{ units_sold|default:0|pluralize }}-plus">
+                <span>{{ units_sold|default:0 }}</span>
+                <span>Units Sold</span>
+            </div>
+            <div class="stat-icon"><i class="fi-dispatch"></i></div>
+            <span>Units Sold</span>
+        </div>
+        {% endwith %}
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-folder"></i> Recent Orders</h2>
+    </div>
+    
+    <div class="recent-orders">
+        {% for order in recent_orders %}
+        <div class="order-item">
+            <div class="order-info">
+                <span class="order-id">{{ order.order_id }}</span>
+                <span class="order-product">{{ order.product_name }}</span>
+            </div>
+            <div class="order-details">
+                <span class="order-quantity">{{ order.quantity }}x</span>
+                <span class="order-amount">₹{{ order.total_price|default:0 }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-orders">
+            <p>No orders found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Recent Products -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-box"></i> Recent Products</h2>
+    </div>
+    
+    <div class="recent-products">
+        {% for product in recent_products %}
+        <div class="product-item">
+            <div class="product-image">
+                {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+                {% else %}
+                <span class="placeholder">No Image</span>
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <h3>{{ product.product_name }}</h3>
+                <span class="product-gender">{{ product.gender }}</span>
+                <span class="product-price">₹{{ product.price }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-products">
+            <p>No products found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+</div>
+{% endblock %}

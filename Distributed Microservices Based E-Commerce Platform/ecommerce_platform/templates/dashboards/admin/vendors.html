@@ -1,0 +1,67 @@
+{% extends "dashboards/admin/base.html" %}
+{% block title %}Vendor Management{% endblock %}
+
+{% block content %}
+<div class="dashboard-section">
+    <div class="section-header">
+        <h2><i class="fi-briefcase"></i> Vendor Management</h2>
+    </div>
+    
+    <div class="search-box">
+        <input type="text" id="vendor-search" placeholder="Search vendors...">
+        <button class="search-btn"><i class="fi-search"></i></button>
+    </div>
+    
+    <div class="vendors-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Business</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vendor in pending_vendors %}
+                <tr>
+                    <td>{{ vendor.get_full_name|default:vendor.email }}</td>
+                    <td>{{ vendor.email }}</td>
+                    <td>{{ vendor.business_name|default:'' }}</td>
+                    <td><span class="status-badge pending">Pending</span></td>
+                    <td>{{ vendor.date_joined|date:"M d Y" }}</td>
+                    <td>
+                        <a href="#" class="action-approve">Approve</a>
+                        <a href="#" class="action-reject">Reject</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No vendors found.</td>
+                </tr>
+                {% endfor %}
+                
+                {% for vendor in all_vendors %}
+                {% if not forloop.first %}
+                <tr>
+                    <td>{{ vendor.get_full_name|default:vendor.email }}</td>
+                    <td>{{ vendor.email }}</td>
+                    <td>{{ vendor.business_name|default:'' }}</td>
+                    <span class="status-badge approved">Approved</span>
+                    <td>{{ vendor.date_joined|date:"M d Y" }}</td>
+                    <td>
+                        <a href="#" class="action-view">View</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No vendors found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

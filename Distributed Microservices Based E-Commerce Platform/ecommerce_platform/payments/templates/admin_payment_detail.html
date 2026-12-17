@@ -1,0 +1,140 @@
+{% extends "dashboards/admin/base.html" %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopZen - Payment Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/minimalist-icons.css">
+    <link rel="stylesheet" href="{% static 'css/dashboards/admin.css' %}">
+</head>
+<body>
+    <div class="dashboard-container">
+        {% include "dashboards/admin/sidebar.html" %}
+        
+        <div class="dashboard-main">
+            <nav class="dashboard-nav">
+                <div class="nav-header">
+                    <span class="nav-brand">
+                        <i class="fi-tienda"></i> ShopZen Admin
+                    </span>
+                </div>
+                
+                <div class="nav-search">
+                    <input type="text" placeholder="Search..." id="nav-search">
+                    <button class="search-btn"><i class="fi-search"></i></button>
+                </div>
+                
+                <div class="nav-user">
+                    <span class="user-name">{{ user.get_full_name|default:user.email }}</span>
+                    <button class="user-profile"><i class="fi-user"></i></button>
+                    <div class="user-dropdown">
+                        <a href="{% url 'profile' %}">Profile</a>
+                        <a href="{% url 'logout' %}">Logout</a>
+                    </div>
+                </div>
+            </nav>
+            
+            <main class="dashboard-content">
+                {% block content %}
+                <div class="p-8">
+                    <h2 class="font-headline-md text-on-surface mb-6">Payment Details</h2>
+                    
+                    {% if messages %}
+                    <div class="mb-4">
+                        {% for message in messages %}
+                        <div class="p-3 rounded mb-2 {% if message.tags == 'success' %}bg-surface-container-low text-on-surface{% elif message.tags == 'error' %}bg-error-container text-on-error{% elif message.tags == 'info' %}bg-surface-container-low text-on-surface{% endif %}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <!-- Payment Details -->
+                        <div class="card panel rounded-xl bg-surface-container-lowest p-6 shadow-sm">
+                            <h3 class="font-headline-sm text-on-surface mb-4">Payment Information</h3>
+                            
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <p class="text-on-surface-variant text-xs uppercase tracking-wider">Payment ID</p>
+                                    <p class="font-headline-sm text-on-surface">{{ payment.id }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-on-surface-variant text-xs uppercase tracking-wider">Order ID</p>
+                                    <p class="font-headline-sm text-on-surface">{{ payment.order.order_id|default:'N/A' }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-on-surface-variant text-xs uppercase tracking-wider">Customer</p>
+                                    <p class="font-headline-sm text-on-surface">{{ payment.user.get_full_name|default:payment.user.email }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-on-surface-variant text-xs uppercase tracking-wider">Payment Type</p>
+                                    <p class="font-headline-sm text-on-surface">
+                                        <span class="px-2 py-1 rounded text-xs font-medium {% if payment.payment_type == 'COD' %}bg-surface-container-low text-on-surface{% elif payment.payment_type == 'UPI' %}bg-primary-container text-on-primary{% elif payment.payment_type == 'Card' %}bg-secondary-container text-on-secondary{% endif %}">{{ payment.payment_type }}</span>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <p class="text-on-surface-variant text-xs uppercase tracking-wider">Amount</p>
+                                <p class="font-headline-sm text-on-surface">₹ {{ payment.amount }}</p>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div>
+                                    <p class="text-on-surface-variant text-xs uppercase tracking-wider">Payment Status</p>
+                                    <p class="font-headline-sm text-on-surface">
+                                        <span class="px-2 py-1 rounded text-xs font-medium {% if payment.status == 'Success' %}bg-success text-on-success{% elif payment.status == 'Pending' %}bg-warning text-on-surface{% elif payment.status == 'Failed' %}bg-error-container text-on-error{% endif %}">{{ payment.status }}</span>
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-on-surface-variant text-xs uppercase tracking-wider">Payment Date</p>
+                                    <p class="font-headline-sm text-on-surface">{{ payment.created_at|date:"M d, Y H:i" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Additional Details -->
+                        {% if payment.payment_type == 'COD' %}
+                        <div class="card panel rounded-xl bg-surface-container-lowest p-4 mt-4 shadow-sm">
+                            <h3 class="font-headline-sm text-on-surface mb-3">COD Details</h3>
+                            <p class="text-on-surface-variant">Cash on Delivery order pending customer collection</p>
+                            <p class="text-on-surface-text-sm mt-2">Payment status will be updated upon successful delivery</p>
+                        </div>
+                        {% elif payment.payment_type == 'UPI' %}
+                        <div class="card panel rounded-xl bg-surface-container-lowest p-4 mt-4 shadow-sm">
+                            <h3 class="font-headline-sm text-on-surface mb-3">UPI Details</h3>
+                            <p class="text-on-surface-variant text-xs uppercase tracking-wider">Transaction ID</p>
+                            <p class="font-headline-sm text-on-surface">{{ payment.utr_no }}</p>
+                            <p class="text-on-surface-text-sm mt-2">UPI payment processed successfully</p>
+                        </div>
+                        {% elif payment.payment_type == 'Card' %}
+                        <div class="card panel rounded-xl bg-surface-container-lowest p-4 mt-4 shadow-sm">
+                            <h3 class="font-headline-sm text-on-surface mb-3">Card Details</h3>
+                            <p class="text-on-surface-variant text-xs uppercase tracking-wider">Security</p>
+                            <p class="font-headline-sm text-on-surface">Card details secured - CVV not stored</p>
+                            <p class="text-on-surface-text-sm mt-2">Payment processed through secure gateway</p>
+                        </div>
+                        {% elif payment.payment_type == 'Net Banking' %}
+                        <div class="card panel rounded-xl bg-surface-container-lowest p-4 mt-4 shadow-sm">
+                            <h3 class="font-headline-sm text-on-surface mb-3">Net Banking Details</h3>
+                            <p class="text-on-surface-variant text-xs uppercase tracking-wider">Bank Name</p>
+                            <p class="font-headline-sm text-on-surface">{{ payment.bank_name }}</p>
+                            <p class="text-on-surface-text-sm mt-2">Redirect to bank payment gateway</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% block footer %}
+                    <div class="mt-8 pt-8 border-t text-on-surface-variant">
+                        <p>ShopZen - Payment Details</p>
+                    </div>
+                    {% endblock %}
+                </div>
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

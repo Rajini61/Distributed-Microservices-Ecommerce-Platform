@@ -1,0 +1,57 @@
+{% load static %}
+<!-- Reusable ShopZen admin sidebar. Include with: include 'includes/admin_sidebar.html' with active='overview'. active: overview | customers | vendors | catalogue | orders | payments | audit -->
+<aside id="admin-sidebar" aria-label="Admin navigation">
+  <div>
+    <a class="admin-brand" href="{% url 'home' %}" aria-label="ShopZen storefront home">
+      <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo">
+      <span>
+        <strong>ShopZen</strong>
+        <small>Admin console</small>
+      </span>
+    </a>
+
+    <div class="status-pill" aria-label="Admin session active">
+      <span class="status-dot"></span> Admin session live
+    </div>
+
+    <div class="nav-label">Operations</div>
+    <nav class="admin-nav" aria-label="Admin sections">
+      <a class="nav-link" href="{% url 'admin_dashboard' %}" {% if active == 'overview' %}aria-current="page"{% endif %}>
+        <span class="nav-inner"><span class="material-symbols-outlined">grid_view</span> Overview</span>
+      </a>
+      <a class="nav-link" href="{% url 'admin_customers' %}" {% if active == 'customers' %}aria-current="page"{% endif %}>
+        <span class="nav-inner"><span class="material-symbols-outlined">group</span> Customers</span>
+        <span class="count-badge">{{ stats.customers }}</span>
+      </a>
+      <a class="nav-link" href="{% url 'admin_vendors' %}" {% if active == 'vendors' %}aria-current="page"{% endif %}>
+        <span class="nav-inner"><span class="material-symbols-outlined">storefront</span> Vendors</span>
+        <span class="count-badge">{{ stats.pending_vendors }} pending</span>
+      </a>
+      <a class="nav-link" href="{% url 'admin_catalogue' %}" {% if active == 'catalogue' %}aria-current="page"{% endif %}>
+        <span class="nav-inner"><span class="material-symbols-outlined">inventory_2</span> Catalogue</span>
+      </a>
+      <a class="nav-link" href="{% url 'admin_orders' %}" {% if active == 'orders' %}aria-current="page"{% endif %}>
+        <span class="nav-inner"><span class="material-symbols-outlined">local_shipping</span> Orders</span>
+        <span class="count-badge">{{ stats.orders }}</span>
+      </a>
+      <a class="nav-link" href="{% url 'admin_payments' %}" {% if active == 'payments' %}aria-current="page"{% endif %}>
+        <span class="nav-inner"><span class="material-symbols-outlined">payments</span> Payments</span>
+      </a>
+      <a class="nav-link" href="{% url 'admin_audit' %}" {% if active == 'audit' %}aria-current="page"{% endif %}>
+        <span class="nav-inner"><span class="material-symbols-outlined">admin_panel_settings</span> Account audit</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="shell-footer">
+    <div class="status-pill" style="align-self:stretch;justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:.5rem"><span class="material-symbols-outlined">verified_user</span> Administrator</span>
+      <span class="role-pill">{{ request.session.user_role }}</span>
+    </div>
+    <a class="nav-link" href="{% url 'logout' %}">
+      <span class="nav-inner"><span class="material-symbols-outlined">logout</span> Sign out</span>
+    </a>
+  </div>
+</aside>
+
+<div id="admin-sidebar-overlay" aria-hidden="true"></div>

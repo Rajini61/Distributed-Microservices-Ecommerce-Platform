@@ -1,0 +1,517 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopZen – Clothing Store</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+  <link href="{% static 'css/product-listing.css' %}?v=16" rel="stylesheet">
+  <style>
+    .active-filters-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+    }
+    .active-filter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      background: #e8efff;
+      color: #1d4ed8;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid #c7d9fc;
+    }
+    .active-filter-badge a {
+      color: #1d4ed8;
+      text-decoration: none;
+      font-size: 0.95rem;
+      line-height: 1;
+      font-weight: 800;
+    }
+    .active-filter-badge a:hover {
+      color: #ba1a1a;
+    }
+    .clear-all-link {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ba1a1a;
+      text-decoration: underline;
+      margin-left: 0.25rem;
+    }
+    .clear-all-link:hover {
+      color: #7f1d1d;
+    }
+    .categories-list li a.active {
+      color: var(--primary, #1d4ed8);
+      font-weight: 700;
+    }
+    .categories-list li a.active::before {
+      content: "• ";
+      color: var(--primary, #1d4ed8);
+    }
+    .price-filter-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+    .price-inputs {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .price-inputs input {
+      width: 75px;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--line, #d6deea);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: #fff;
+    }
+    .price-inputs button {
+      padding: 0.4rem 0.75rem;
+      background: var(--primary, #1d4ed8);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .price-inputs button:hover {
+      background: var(--primary-dark, #1e40af);
+    }
+    .size-btn.active {
+      background: var(--primary, #1d4ed8);
+      color: #fff;
+      border-color: var(--primary, #1d4ed8);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ======= MAIN HEADER ======= -->
+  <header class="product-header">
+    <div class="header-inner">
+      <!-- LEFT SIDE: Logo -->
+      <a class="header-logo" href="{% url 'home' %}">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="header-logo__image">
+        <span class="brand-name">ShopZen</span>
+      </a>
+
+      <!-- CENTER: Search -->
+      <div class="header-search">
+        <form id="searchForm" class="search-form" action="{% url 'product_listing' %}" method="get">
+          {% if active_category and active_category != 'all' %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+          {% if current_gender %}<input type="hidden" name="gender" value="{{ current_gender }}">{% endif %}
+          <input type="text" id="productSearch" name="q" class="search-input" value="{{ search_query }}" placeholder="Search clothing, brands and fashion..." autocomplete="off">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <button type="submit" class="search-submit" aria-label="Search products"><span class="material-symbols-outlined">search</span></button>
+        </form>
+      </div>
+
+      <!-- RIGHT SIDE: Wishlist, Account, Cart -->
+      <div class="header-right">
+        <a class="header-link header-link--wishlist"
+           href="#wishlist-drawer"
+           data-wishlist-open
+           aria-haspopup="dialog"
+           aria-controls="wishlist-drawer"
+           aria-label="Open wishlist, 0 items">
+          <span class="material-symbols-outlined">favorite</span>
+          <span class="wishlist-badge" data-wishlist-count data-hide-empty>0</span>
+        </a>
+        <a class="header-link" href="{% if request.session.user_id %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}" aria-label="Account">
+          <span class="material-symbols-outlined">person</span>
+        </a>
+        <a class="header-link--cart" href="{% url 'home' %}" aria-label="View cart" title="View cart">
+          <span class="material-symbols-outlined">shopping_cart</span>
+          <span class="cart-badge" id="cartBadge" data-cart-count>0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======= CATEGORY NAVIGATION BAR ======= -->
+  <div class="category-nav">
+    <div class="category-inner">
+      <a class="category-link {% if active_category == 'all' and not current_gender %}active{% endif %}" href="{% url 'product_listing' %}">All Clothing</a>
+      <a class="category-link {% if active_category == 'men' or current_gender == 'Men' and active_category != 'kids' and active_category != 'women' %}active{% endif %}" href="{% url 'product_listing' %}?category=men">Men</a>
+      <a class="category-link {% if active_category == 'women' or current_gender == 'Women' and active_category != 'kids' and active_category != 'men' %}active{% endif %}" href="{% url 'product_listing' %}?category=women">Women</a>
+      <a class="category-link {% if active_category == 'western-wear' %}active{% endif %}" href="{% url 'product_listing' %}?category=western-wear{% if current_gender %}&gender={{ current_gender }}{% endif %}">Western Wear</a>
+      <a class="category-link {% if active_category == 'ethnic-wear' %}active{% endif %}" href="{% url 'product_listing' %}?category=ethnic-wear{% if current_gender %}&gender={{ current_gender }}{% endif %}">Ethnic Wear</a>
+      <a class="category-link {% if active_category == 'casual-wear' %}active{% endif %}" href="{% url 'product_listing' %}?category=casual-wear{% if current_gender %}&gender={{ current_gender }}{% endif %}">Casual Wear</a>
+      <a class="category-link {% if active_category == 'formal-wear' %}active{% endif %}" href="{% url 'product_listing' %}?category=formal-wear{% if current_gender %}&gender={{ current_gender }}{% endif %}">Formal Wear</a>
+      <a class="category-link {% if active_category == 'traditional-wear' %}active{% endif %}" href="{% url 'product_listing' %}?category=traditional-wear{% if current_gender %}&gender={{ current_gender }}{% endif %}">Traditional Wear</a>
+      <a class="category-link {% if active_category == 'accessories' %}active{% endif %}" href="{% url 'product_listing' %}?category=accessories">Accessories</a>
+      <a class="category-link {% if active_category == 'new-arrivals' %}active{% endif %}" href="{% url 'product_listing' %}?category=new-arrivals">New Arrivals</a>
+      <a class="category-link {% if active_category == 'sale' %}active{% endif %}" href="{% url 'product_listing' %}?category=sale">Sale</a>
+    </div>
+  </div>
+
+  <!-- ======= MAIN CONTENT ======= -->
+  <main class="product-main">
+    <!-- ======= BREADCRUMB ======= -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <div class="container">
+        <ol class="breadcrumb-list">
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'product_listing' %}">Clothing</a></li>
+          <li class="breadcrumb-active" aria-current="page">{{ breadcrumb_title }}</li>
+        </ol>
+      </div>
+    </nav>
+
+    <!-- ======= ACTIVE FILTERS AND SORTING ======= -->
+    <div class="filters-bar">
+      <div class="container">
+        <div>
+          <div class="results-count">
+            <strong>{{ products|length }}</strong> product{{ products|length|pluralize }}
+            {% if search_query %}
+              <span class="results-query">for &ldquo;{{ search_query }}&rdquo;</span>
+            {% endif %}
+          </div>
+
+          {% if active_filters %}
+            <div class="active-filters-container">
+              <span style="font-size: 0.75rem; color: #5b6577; font-weight: 600;">Active Filters:</span>
+              {% for f in active_filters %}
+                <span class="active-filter-badge">
+                  {{ f.label }}: {{ f.value }}
+                  <a href="{{ f.remove_url }}" title="Remove filter">&times;</a>
+                </span>
+              {% endfor %}
+              <a class="clear-all-link" href="{% url 'product_listing' %}">Clear All Filters</a>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="sort-by">
+          <form method="get" action="{% url 'product_listing' %}">
+            {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+            {% if active_category and active_category != 'all' %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+            {% if current_gender %}<input type="hidden" name="gender" value="{{ current_gender }}">{% endif %}
+            {% if current_type %}<input type="hidden" name="type" value="{{ current_type }}">{% endif %}
+            {% if current_brand %}<input type="hidden" name="brand" value="{{ current_brand }}">{% endif %}
+            {% if current_size %}<input type="hidden" name="size" value="{{ current_size }}">{% endif %}
+            {% if current_min_price %}<input type="hidden" name="min_price" value="{{ current_min_price }}">{% endif %}
+            {% if current_max_price %}<input type="hidden" name="max_price" value="{{ current_max_price }}">{% endif %}
+
+            <label for="sortSelect">Sort By</label>
+            <select id="sortSelect" name="sort" onchange="this.form.submit()">
+              <option value="featured" {% if current_sort == 'featured' %}selected{% endif %}>Featured Products</option>
+              <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+              <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+              <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest First</option>
+              <option value="name_asc" {% if current_sort == 'name_asc' %}selected{% endif %}>Name: A to Z</option>
+              <option value="popularity" {% if current_sort == 'popularity' %}selected{% endif %}>Popularity</option>
+            </select>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-layout">
+      <!-- ======= LEFT FILTER SIDEBAR ======= -->
+      <aside class="product-filters">
+        <!-- Accordion: Men's Clothing -->
+        <div class="accordion-section">
+          <div class="accordion-title {% if current_gender == 'Men' %}active{% endif %}" onclick="toggleAccordion(this)">
+            Men's Clothing
+            <span class="toggle material-symbols-outlined">expand_more</span>
+          </div>
+          <div class="accordion-content {% if current_gender == 'Men' %}open{% endif %}">
+            <ul class="categories-list">
+              <li><a href="{% url 'product_listing' %}?gender=Men&type=Shirts" class="{% if current_gender == 'Men' and current_type == 'Shirts' %}active{% endif %}">Shirts</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Men&type=T-Shirts" class="{% if current_gender == 'Men' and current_type == 'T-Shirts' %}active{% endif %}">T-Shirts</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Men&type=Jeans" class="{% if current_gender == 'Men' and current_type == 'Jeans' %}active{% endif %}">Jeans</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Men&type=Trousers" class="{% if current_gender == 'Men' and current_type == 'Trousers' %}active{% endif %}">Trousers</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Men&type=Traditional Wear" class="{% if current_gender == 'Men' and current_type == 'Traditional Wear' %}active{% endif %}">Traditional Wear</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Men&type=Formal Wear" class="{% if current_gender == 'Men' and current_type == 'Formal Wear' %}active{% endif %}">Formal Wear</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Men&type=Casual Wear" class="{% if current_gender == 'Men' and current_type == 'Casual Wear' %}active{% endif %}">Casual Wear</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Accordion: Women's Clothing -->
+        <div class="accordion-section">
+          <div class="accordion-title {% if current_gender == 'Women' %}active{% endif %}" onclick="toggleAccordion(this)">
+            Women's Clothing
+            <span class="toggle material-symbols-outlined">expand_more</span>
+          </div>
+          <div class="accordion-content {% if current_gender == 'Women' %}open{% endif %}">
+            <ul class="categories-list">
+              <li><a href="{% url 'product_listing' %}?gender=Women&type=Dresses" class="{% if current_gender == 'Women' and current_type == 'Dresses' %}active{% endif %}">Dresses</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Women&type=Kurtis" class="{% if current_gender == 'Women' and current_type == 'Kurtis' %}active{% endif %}">Kurtis</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Women&type=Sarees" class="{% if current_gender == 'Women' and current_type == 'Sarees' %}active{% endif %}">Sarees</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Women&type=Jeans" class="{% if current_gender == 'Women' and current_type == 'Jeans' %}active{% endif %}">Jeans</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Women&type=Ethnic Wear" class="{% if current_gender == 'Women' and current_type == 'Ethnic Wear' %}active{% endif %}">Ethnic Wear</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Women&type=Western Wear" class="{% if current_gender == 'Women' and current_type == 'Western Wear' %}active{% endif %}">Western Wear</a></li>
+              <li><a href="{% url 'product_listing' %}?gender=Women&type=Traditional Wear" class="{% if current_gender == 'Women' and current_type == 'Traditional Wear' %}active{% endif %}">Traditional Wear</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Accordion: Fashion Accessories -->
+        <div class="accordion-section">
+          <div class="accordion-title {% if active_category == 'accessories' or current_type == 'Accessories' or current_type == 'Handbags' %}active{% endif %}" onclick="toggleAccordion(this)">
+            Fashion Accessories
+            <span class="toggle material-symbols-outlined">expand_more</span>
+          </div>
+          <div class="accordion-content {% if active_category == 'accessories' or current_type == 'Accessories' or current_type == 'Handbags' %}open{% endif %}">
+            <ul class="categories-list">
+              <li><a href="{% url 'product_listing' %}?category=accessories&type=Handbags" class="{% if current_type == 'Handbags' %}active{% endif %}">Handbags</a></li>
+              <li><a href="{% url 'product_listing' %}?category=accessories&type=Belts" class="{% if current_type == 'Belts' %}active{% endif %}">Belts</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Price Range -->
+        <div class="filter-section">
+          <h3 class="filter-title">Price Range</h3>
+          <form method="get" action="{% url 'product_listing' %}" class="price-filter-box">
+            {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+            {% if active_category and active_category != 'all' %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+            {% if current_gender %}<input type="hidden" name="gender" value="{{ current_gender }}">{% endif %}
+            {% if current_type %}<input type="hidden" name="type" value="{{ current_type }}">{% endif %}
+            {% if current_brand %}<input type="hidden" name="brand" value="{{ current_brand }}">{% endif %}
+            {% if current_size %}<input type="hidden" name="size" value="{{ current_size }}">{% endif %}
+            {% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+
+            <input type="range" id="priceSlider" class="price-slider" min="{{ db_min_price }}" max="{{ db_max_price }}" value="{{ current_max_price|default:db_max_price }}">
+            <div class="price-values">
+              <span>₹{{ db_min_price }}</span>
+              <span id="sliderMaxVal">₹{{ current_max_price|default:db_max_price }}</span>
+            </div>
+            <div class="price-inputs">
+              <input type="number" name="min_price" placeholder="Min" value="{{ current_min_price|default:'' }}" min="0">
+              <span>–</span>
+              <input type="number" id="maxPriceInput" name="max_price" placeholder="Max" value="{{ current_max_price|default:'' }}" min="0">
+              <button type="submit">Go</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Brands -->
+        <div class="filter-section">
+          <h3 class="filter-title">Brand</h3>
+          <ul class="brands-list">
+            {% for b in available_brands %}
+              <li><a href="{{ b.url }}" class="brands-list-item {% if b.is_active %}active{% endif %}">{{ b.name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Size -->
+        <div class="filter-section">
+          <h3 class="filter-title">Size</h3>
+          <div class="size-btns">
+            {% for s in available_sizes %}
+              <a href="{{ s.url }}" class="size-btn {{ s.name }} {% if s.is_active %}active{% endif %}">{{ s.name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ======= RIGHT PRODUCT DISPLAY AREA ======= -->
+      <div class="product-area">
+        <!-- Product Grid -->
+        <div class="products-grid">
+          {% for product in products %}
+            <div class="product-card" data-product-card>
+              <a class="product-image" href="{% url 'product_detail' product.id %}">
+                {% if product.product_image %}
+                  <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}" class="product-image__img">
+                {% else %}
+                  <span class="product-image__placeholder material-symbols-outlined">checkroom</span>
+                {% endif %}
+                {% if product.quantity and product.quantity <= 5 %}
+                  <span class="product-badge sale">Low stock</span>
+                {% endif %}
+              </a>
+              <button type="button"
+                      class="wishlist-btn"
+                      data-wishlist-toggle
+                      data-product-id="{{ product.id }}"
+                      data-product-name="{{ product.product_name }}"
+                      data-product-brand="{{ product.brand|default:'ShopZen' }}"
+                      data-product-price="{{ product.price }}"
+                      {% if product.product_image %}data-product-image="{{ product.product_image.url }}"{% endif %}
+                      aria-label="Add to wishlist"
+                      aria-pressed="false">
+                <span class="material-symbols-outlined">favorite</span>
+              </button>
+              <div class="product-info">
+                <h3 class="product-name">
+                  <a href="{% url 'product_detail' product.id %}">{{ product.product_name }}</a>
+                </h3>
+                <div class="product-price">
+                  <span class="new">₹{{ product.price }}</span>
+                </div>
+                <div class="product-gender">
+                  {{ product.gender }}{% if product.product_type %} · {{ product.product_type }}{% endif %}
+                </div>
+                <div class="product-stock">
+                  {% if product.quantity > 0 %}In stock ({{ product.quantity }}){% else %}Out of stock{% endif %}
+                </div>
+              </div>
+              <div class="product-actions">
+                <a href="{% url 'product_detail' product.id %}" class="product-action-btn product-action-btn--outline">View</a>
+                <button type="button"
+                        class="product-action-btn product-action-btn--primary"
+                        data-add-to-cart
+                        data-product-id="{{ product.id }}"
+                        data-product-name="{{ product.product_name }}"
+                        data-product-brand="{{ product.brand|default:'ShopZen' }}"
+                        data-product-price="{{ product.price }}"
+                        {% if product.quantity < 1 %}disabled{% endif %}>
+                  {% if product.quantity > 0 %}Add to Cart{% else %}Sold out{% endif %}
+                </button>
+              </div>
+            </div>
+          {% empty %}
+            <div class="empty-state">
+              <span class="material-symbols-outlined">checkroom</span>
+              <h3>{% if search_query %}No products match your search.{% else %}No products found in this category.{% endif %}</h3>
+              <p>Try clearing some filters or searching for another fashion item.</p>
+              <a href="{% url 'product_listing' %}" class="btn--primary">Clear All Filters</a>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ======= FOOTER ======= -->
+  <footer class="footer-wrapper">
+    <div class="footer-inner">
+      <!-- COLUMN 1: SHOPZEN -->
+      <div class="footer-brand">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="footer-logo">
+        <span class="brand-name">ShopZen</span>
+        <p class="brand-desc">Shop smart. Dress better. Live zen. Discover the latest fashion trends and clothing collections at ShopZen.</p>
+      </div>
+
+      <!-- COLUMN 2: QUICK LINKS -->
+      <div class="footer-column">
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'product_listing' %}">Store</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'contact' %}">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <!-- COLUMN 3: CUSTOMER SUPPORT -->
+      <div class="footer-support">
+        <h4>Customer Support</h4>
+        <ul class="footer-support-links">
+          <li><a href="{% url 'about' %}">Help & FAQ</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'terms' %}">Terms & Conditions</a></li>
+        </ul>
+      </div>
+
+      <!-- COLUMN 4: SHOPPING -->
+      <div class="footer-shopping">
+        <h4>Shopping</h4>
+        <ul class="footer-shopping-links">
+          <li><a href="{% url 'product_listing' %}?category=men">Men</a></li>
+          <li><a href="{% url 'product_listing' %}?category=women">Women</a></li>
+          <li><a href="{% url 'product_listing' %}?category=kids">Kids</a></li>
+          <li><a href="{% url 'product_listing' %}?category=new-arrivals">New Arrivals</a></li>
+          <li><a href="{% url 'product_listing' %}?category=sale">Sale & Deals</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Copyright Section -->
+    <div class="footer-copyright">
+      <p>&copy; 2026 ShopZen. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Wishlist drawer (used by wishlist.js) -->
+  <div id="wishlist-drawer"
+       class="wishlist-drawer"
+       aria-hidden="true"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="wishlist-drawer-title">
+    <div class="wishlist-drawer__overlay" data-wishlist-overlay data-wishlist-close></div>
+
+    <aside class="wishlist-drawer__panel" data-wishlist-panel>
+      <header class="wishlist-drawer__header">
+        <div>
+          <h2 id="wishlist-drawer-title">Your wishlist</h2>
+          <p><span data-wishlist-count>0</span> saved item(s)</p>
+        </div>
+        <button type="button" class="wishlist-drawer__icon-btn" data-wishlist-close aria-label="Close wishlist">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <div id="wishlist-items" class="wishlist-drawer__items"></div>
+
+      <footer class="wishlist-drawer__footer">
+        <button type="button" class="wishlist-drawer__btn wishlist-drawer__btn--ghost" data-wishlist-clear>Clear wishlist</button>
+        <button type="button" class="wishlist-drawer__btn wishlist-drawer__btn--primary" data-wishlist-close>Continue shopping</button>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- Wishlist feedback (used by wishlist.js) -->
+  <div id="wishlist-toast" class="opacity-0 pointer-events-none" role="status" aria-live="polite">
+    <span class="material-symbols-outlined">favorite</span>
+    <span data-wishlist-toast-text>Saved to wishlist</span>
+  </div>
+
+  <script>
+    // Accordion toggle
+    function toggleAccordion(title) {
+      const content = title.nextElementSibling;
+      const isOpen = content.classList.contains('open');
+
+      if (isOpen) {
+        content.classList.remove('open');
+        title.classList.remove('active');
+      } else {
+        content.classList.add('open');
+        title.classList.add('active');
+      }
+    }
+
+    // Price Slider interaction
+    document.addEventListener('DOMContentLoaded', function() {
+      const priceSlider = document.getElementById('priceSlider');
+      const maxPriceInput = document.getElementById('maxPriceInput');
+      const sliderMaxVal = document.getElementById('sliderMaxVal');
+
+      if (priceSlider && maxPriceInput && sliderMaxVal) {
+        priceSlider.addEventListener('input', function() {
+          maxPriceInput.value = priceSlider.value;
+          sliderMaxVal.textContent = '₹' + priceSlider.value;
+        });
+      }
+    });
+  </script>
+  <script src="{% static 'js/storefront-cart.js' %}?v=1"></script>
+  <script src="{% static 'js/wishlist.js' %}?v=9"></script>
+</body>
+</html>

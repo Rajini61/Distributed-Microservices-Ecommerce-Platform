@@ -1,0 +1,61 @@
+<nav class="vendor-sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-brand">
+            <i class="fi-tienda"></i>
+            <span>ShopZen</span>
+        </div>
+    </div>
+    
+    <ul class="sidebar-nav">
+        <li class="nav-item {% if active == 'overview' %}active{% endif %}">
+            <a href="{% url 'vendor_dashboard' %}">
+                <i class="fi-speedometer"></i>
+                <span>Overview</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'catalogue' %}active{% endif %}">
+            <a href="{% url 'vendor_dashboard' %}">
+                <i class="fi-box"></i>
+                <span>Catalogue</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'orders' %}active{% endif %}">
+            <a href="{% url 'vendor_dashboard' %}">
+                <i class="fi-truck"></i>
+                <span>Orders</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'payments' %}active{% endif %}">
+            <a href="{% url 'vendor_dashboard' %}">
+                <i class="fi-wallet"></i>
+                <span>Payments</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'business_profile' %}active{% endif %}">
+            <a href="{% url 'vendor_dashboard' %}">
+                <i class="fi-user"></i>
+                <span>Business Profile</span>
+            </a>
+        </li>
+        
+        <li class="nav-item {% if active == 'my_profile' %}active{% endif %}">
+            <a href="{% url 'vendor_dashboard' %}">
+                <i class="fi-user"></i>
+                <span>My Profile</span>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <div class="sidebar-footer">
+                <a href="{% url 'logout' %}" class="sidebar-logout">
+                    <i class="fi-log-out"></i>
+                    <span>Sign Out</span>
+                </a>
+            </div>
+        </li>
+    </ul>
+</nav>

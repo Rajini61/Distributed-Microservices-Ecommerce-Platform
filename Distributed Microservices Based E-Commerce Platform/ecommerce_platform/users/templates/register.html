@@ -1,0 +1,215 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopZen – Create Your ShopZen Account</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <link href="{% static 'css/login.css' %}?v=4" rel="stylesheet">
+  <style>
+    .submit-btn[disabled] { opacity: 0.7; cursor: not-allowed; }
+    .submit-btn .material-symbols-outlined { vertical-align: -4px; font-size: 1.05rem; }
+  </style>
+</head>
+
+<body>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <span class="brand__name">ShopZen</span>
+      <a class="back-link" href="{% url 'home' %}">
+        <span class="material-symbols-outlined">arrow_back</span>Back to store
+      </a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="auth-card" id="authCard">
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <section>
+        <h1 class="auth-title">Create Your ShopZen Account</h1>
+        <p class="auth-sub">Sign up to discover and shop your favourite fashion collections.</p>
+
+        <form method="POST" action="{% url 'register' %}" class="form" id="registerForm" novalidate>
+          {% csrf_token %}
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="firstName">First Name <span aria-hidden="true">*</span></label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined icon">person</span>
+                <input type="text" id="firstName" name="firstName" autocomplete="given-name" placeholder="Enter first name" value="{{ form_data.firstName|default:'' }}" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="lastName">Last Name <span aria-hidden="true">*</span></label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined icon">badge</span>
+                <input type="text" id="lastName" name="lastName" autocomplete="family-name" placeholder="Enter last name" value="{{ form_data.lastName|default:'' }}" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address <span aria-hidden="true">*</span></label>
+            <div class="input-wrap">
+              <span class="material-symbols-outlined icon">mail</span>
+              <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" value="{{ form_data.email|default:'' }}" required>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="phone">Phone Number <span aria-hidden="true">*</span></label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined icon">call</span>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210" value="{{ form_data.phone|default:'' }}" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="gender">Gender <span aria-hidden="true">*</span></label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined icon">wc</span>
+                <select id="gender" name="gender" required>
+                  <option value="" disabled {% if not form_data.gender %}selected{% endif %}>Select Gender</option>
+                  <option value="male" {% if form_data.gender == 'male' %}selected{% endif %}>Male</option>
+                  <option value="female" {% if form_data.gender == 'female' %}selected{% endif %}>Female</option>
+                  <option value="other" {% if form_data.gender == 'other' %}selected{% endif %}>Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="regPassword">Password <span aria-hidden="true">*</span></label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined icon">lock</span>
+                <input type="password" id="regPassword" name="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+                <button type="button" class="toggle-pw" data-toggle="regPassword" aria-label="Show password">
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="confirmPassword">Confirm Password <span aria-hidden="true">*</span></label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined icon">lock_reset</span>
+                <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" minlength="8" placeholder="Re-enter password" required>
+                <button type="button" class="toggle-pw" data-toggle="confirmPassword" aria-label="Show password">
+                  <span class="material-symbols-outlined">visibility</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="field-error" id="pwError" hidden>Passwords do not match.</p>
+
+          <button type="submit" class="btn-primary submit-btn" id="submitBtn">
+            <span class="btn-text">Create Account</span>
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          Already have an account? <a class="link" href="{% url 'login' %}">Sign in</a>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="auth-footer">
+    <div class="auth-footer__inner">
+      <div class="auth-footer__top">
+        <a class="auth-footer__brand" href="{% url 'home' %}">
+          <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="auth-footer__logo">
+          <span class="auth-footer__brand-name">ShopZen</span>
+        </a>
+        <ul class="auth-footer__links">
+          <li><a href="{% url 'home' %}">Store</a></li>
+          <li><a href="{% url 'product_listing' %}">Products</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'contact' %}">Contact</a></li>
+          <li><a href="{% url 'terms' %}">Terms &amp; Conditions</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="auth-footer__bottom">
+        <p>&copy; 2026 ShopZen. All rights reserved.</p>
+        <div class="auth-footer__security">
+          <span class="material-symbols-outlined">verified_user</span>
+          <span>Protected with 256-bit SSL encryption</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      var form = document.getElementById('registerForm');
+      var pw = document.getElementById('regPassword');
+      var cpw = document.getElementById('confirmPassword');
+      var pwError = document.getElementById('pwError');
+
+      function checkMatch() {
+        var mismatch = Boolean(pw.value && cpw.value && pw.value !== cpw.value);
+        pwError.hidden = !mismatch;
+        if (mismatch) {
+          cpw.setCustomValidity('Passwords do not match.');
+        } else {
+          cpw.setCustomValidity('');
+        }
+        return !mismatch;
+      }
+
+      pw.addEventListener('input', checkMatch);
+      cpw.addEventListener('input', checkMatch);
+
+      document.querySelectorAll('.toggle-pw').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-toggle');
+          var input = document.getElementById(targetId);
+          if (!input) return;
+          var isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          if (isPassword) {
+            input.setAttribute('data-revealed', 'true');
+            btn.setAttribute('aria-label', 'Hide password');
+          } else {
+            input.removeAttribute('data-revealed');
+            btn.setAttribute('aria-label', 'Show password');
+          }
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) {
+            icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          }
+        });
+      });
+
+      form.addEventListener('submit', function (event) {
+        if (!checkMatch() || !form.checkValidity()) {
+          event.preventDefault();
+          form.reportValidity();
+          return;
+        }
+        var submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="material-symbols-outlined" style="vertical-align: -3px; margin-right: 6px;">hourglass_top</span>Creating Account...';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

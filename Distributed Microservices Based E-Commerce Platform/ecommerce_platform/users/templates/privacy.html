@@ -1,0 +1,468 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <link href="{% static 'css/privacy.css' %}?v=2" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="{% url 'home' %}">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="brand__logo">
+        <span class="brand__name">ShopZen</span>
+      </a>
+      <nav class="main-nav">
+        <ul class="nav-links">
+          <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+          <li><a href="{% url 'product_listing' %}" class="{% if request.resolver_match.url_name == 'product_listing' %}active{% endif %}">Products</a></li>
+          <li><a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
+          <li><a href="{% url 'privacy' %}" class="{% if request.resolver_match.url_name == 'privacy' %}active{% endif %}">Privacy</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="{% url 'login' %}" class="btn btn--ghost">Login</a>
+        <a href="{% url 'register' %}" class="btn btn--primary">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="privacy-main">
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1>Privacy Policy</h1>
+        <p>Your Privacy Matters to Us</p>
+        <p class="hero-last-updated">Last Updated: 05 November 2026</p>
+        <a href="{% url 'product_listing' %}" class="btn btn--primary">Explore Products</a>
+      </div>
+      <div class="hero-image">
+        <div class="placeholder-image">
+          <span class="material-symbols-outlined" style="font-size: 80px; color: var(--primary);">security</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table of Contents (desktop) -->
+    <aside class="toc-section">
+      <div class="toc-header">
+        <h2>Quick Navigation</h2>
+      </div>
+      <nav class="toc-nav">
+        <ul>
+          <li><a href="#introduction">Introduction</a></li>
+          <li><a href="#information-we-collect">Information We Collect</a></li>
+          <li><a href="#how-we-use-information">How We Use Information</a></li>
+          <li><a href="#payment-security">Payment Security</a></li>
+          <li><a href="#cookies">Cookies</a></li>
+          <li><a href="#information-sharing">Information Sharing</a></li>
+          <li><a href="#data-security">Data Security</a></li>
+          <li><a href="#user-rights">User Rights</a></li>
+          <li><a href="#data-retention">Data Retention</a></li>
+          <li><a href="#childrens-privacy">Children's Privacy</a></li>
+          <li><a href="#third-party-links">Third-Party Links</a></li>
+          <li><a href="#policy-updates">Policy Updates</a></li>
+          <li><a href="#contact-us">Contact Us</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Privacy Policy Content -->
+    <section class="privacy-content">
+
+      <!-- Section 1: Introduction -->
+      <section id="introduction" class="policy-section">
+        <div class="section-header">
+          <h2>Introduction</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen is a distributed microservices-based e-commerce platform developed to provide a seamless online shopping experience. Our platform brings customers, vendors and administrators together through an integrated digital marketplace.
+          </p>
+          <p>
+            This Privacy Policy explains how ShopZen collects, uses, discloses, and safeguards your personal information when you use our platform. It applies to the website, associated mobile applications, and all related services.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 2: Information We Collect -->
+      <section id="information-we-collect" class="policy-section">
+        <div class="section-header">
+          <h2>Information We Collect</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen may collect and process the following categories of information:
+          </p>
+
+          <h3>A. Personal Information</h3>
+          <p>
+            We collect personal information that you voluntarily provide when creating an account, placing an order, or contacting us. This may include:
+          </p>
+          <ul>
+            <li>First name and last name</li>
+            <li>Email address</li>
+            <li>Mobile number</li>
+            <li>Delivery address</li>
+            <li>Account credentials (username/email and password)</li>
+          </ul>
+
+          <h3>B. Vendor Information</h3>
+          <p>
+            If you register as a vendor on our platform, we may collect:
+          </p>
+          <ul>
+            <li>Business name</li>
+            <li>Business type</li>
+            <li>Business address</li>
+            <li>GST details, where applicable</li>
+            <li>Vendor verification documents, where collected</li>
+          </ul>
+
+          <h3>C. Transaction Information</h3>
+          <p>
+            When you place an order or make a purchase, we may collect:
+          </p>
+          <ul>
+            <li>Order details (products, quantities, prices)</li>
+            <li>Payment status and transaction reference information</li>
+            <li>Delivery information and tracking details</li>
+          </ul>
+
+          <h3>D. Technical Information</h3>
+          <p>
+            We automatically collect certain technical information when you interact with our platform:
+          </p>
+          <ul>
+            <li>IP address</li>
+            <li>Browser type and version</li>
+            <li>Device type and operating system</li>
+            <li>Website usage information (pages visited, time spent, links clicked)</li>
+          </ul>
+
+          <p>
+            This information helps us operate, maintain, and improve our platform, and provide you with a better shopping experience.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 3: How We Use Your Information -->
+      <section id="how-we-use-information" class="policy-section">
+        <div class="section-header">
+          <h2>How We Use Your Information</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen may use the information we collect for the following purposes:
+          </p>
+          <ul>
+            <li>
+              <strong>Create and manage user accounts:</strong> To register accounts, verify identities, and manage user profiles.
+            </li>
+            <li>
+              <strong>Authenticate users:</strong> To verify your identity when you access our platform or perform sensitive actions.
+            </li>
+            <li>
+              <strong>Process orders:</strong> To fulfill your orders, calculate totals, and manage order status.
+            </li>
+            <li>
+              <strong>Manage payments:</strong> To process transactions and send you order and payment confirmations.
+            </li>
+            <li>
+              <strong>Deliver products:</strong> To coordinate shipping and delivery with vendors and delivery partners.
+            </li>
+            <li>
+              <strong>Manage vendor accounts:</strong> To verify and manage vendor registrations and businesses.
+            </li>
+            <li>
+              <strong>Provide customer support:</strong> To respond to inquiries, resolve issues, and provide assistance.
+            </li>
+            <li>
+              <strong>Improve platform functionality:</strong> To analyze usage patterns, test new features, and enhance the user experience.
+            </li>
+            <li>
+              <strong>Detect suspicious or unauthorized activity:</strong> To investigate potential fraud, security incidents, or violations of our Terms of Service.
+            </li>
+            <li>
+              <strong>Send relevant notifications:</strong> To send order updates, shipping notifications, and account-related messages.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 4: Payment Security -->
+      <section id="payment-security" class="policy-section">
+        <div class="section-header">
+          <h2>Payment Security</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            Payments processed through our platform are handled by integrated payment gateway providers. We partner with reputable payment service providers to process transactions securely.
+          </p>
+          <p>
+            ShopZen does not store CVV numbers or raw card credentials. Payment card information is processed directly by the payment gateway, and we may maintain only transaction references and payment status for order records.
+          </p>
+          <p>
+            The specific security practices and compliance standards are determined by our payment gateway providers. We encourage you to review their privacy policies and security practices.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 5: Cookies and Tracking Technologies -->
+      <section id="cookies" class="policy-section">
+        <div class="section-header">
+          <h2>Cookies and Tracking Technologies</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            Cookies are small text files that are placed on your device when you visit our platform. We may use cookies for the following purposes:
+          </p>
+          <ul>
+            <li>
+              <strong>Essential cookies:</strong> To enable core functionality such as authentication, session management, and security.
+            </li>
+            <li>
+              <strong>Functional cookies:</strong> To remember your preferences and settings for a personalized experience.
+            </li>
+            <li>
+              <strong>Performance cookies:</strong> To understand how visitors interact with our platform and improve performance.
+            </li>
+            <li>
+              <strong>Targeting/advertising cookies:</strong> To deliver relevant advertising and measure its effectiveness (if applicable).
+            </li>
+          </ul>
+          <p>
+            You can manage cookies through your browser settings. Please note that disabling cookies may affect the functionality of our platform.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 5.5: Information Sharing (renumbered from 6) -->
+      <section id="information-sharing" class="policy-section">
+        <div class="section-header">
+          <h2>Information Sharing</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen may share information in the following circumstances:
+          </p>
+          <ul>
+            <li>
+              <strong>With vendors:</strong> To facilitate order fulfillment and provide vendors with necessary order information.
+            </li>
+            <li>
+              <strong>With payment gateway providers:</strong> To process payments and verify transaction status.
+            </li>
+            <li>
+              <strong>With delivery partners:</strong> To coordinate shipment and provide tracking information.
+            </li>
+            <li>
+              <strong>With technical service providers:</strong> To operate our platform, provide email notifications, and perform analytics.
+            </li>
+            <li>
+              <strong>When legally required:</strong> To comply with laws, regulations, court orders, or government requests.
+            </li>
+          </ul>
+          <p>
+            ShopZen does not sell your personal information to third parties for unrelated purposes. All third-party recipients are required to maintain appropriate security and confidentiality measures.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 7: Data Storage and Security -->
+      <section id="data-security" class="policy-section">
+        <div class="section-header">
+          <h2>Data Security</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen implements appropriate technical and organizational security measures to protect your personal information. These measures may include:
+          </p>
+          <ul>
+            <li>
+              <strong>Password hashing:</strong> Passwords are hashed using industry-standard algorithms.
+            </li>
+            <li>
+              <strong>Role-based access control:</strong> Access to information is restricted based on user roles (customer, vendor, administrator).
+            </li>
+            <li>
+              <strong>Secure authentication:</strong> Authentication mechanisms protect user accounts.
+            </li>
+            <li>
+              <strong>Protected database access:</strong> Database access is secured through appropriate controls.
+            </li>
+            <li>
+              <strong>Secure payment processing:</strong> Payment information is handled by certified payment gateway providers.
+            </li>
+            <li>
+              <strong>Data access restrictions:</strong> Appropriate restrictions are in place to limit access to personal information.
+            </li>
+          </ul>
+          <p>
+            While we strive to protect your information, no transmission over the internet or electronic storage can be guaranteed as completely secure. We recommend taking appropriate precautions with your own account security.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 8: User Rights -->
+      <section id="user-rights" class="policy-section">
+        <div class="section-header">
+          <h2>User Rights</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            Subject to applicable legal requirements, you may have the following rights regarding your personal information:
+          </p>
+          <ul>
+            <li>
+              <strong>Access:</strong> You may request access to your personal information that we hold.
+            </li>
+            <li>
+              <strong>Correction:</strong> You may request correction of inaccurate or incomplete personal information.
+            </li>
+            <li>
+              <strong>Deletion:</strong> You may request deletion of your personal information where legally permitted and operationally possible.
+            </li>
+            <li>
+              <strong>Portability:</strong> You may request a copy of your personal information in a structured, commonly used, and machine-readable format.
+            </li>
+            <li>
+              <strong>Communication preferences:</strong> You may manage your communication preferences and opt-out of certain communications.
+            </li>
+          </ul>
+          <p>
+            To exercise any of these rights, please contact our support team using the information below.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 9: Data Retention -->
+      <section id="data-retention" class="policy-section">
+        <div class="section-header">
+          <h2>Data Retention</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen retains personal information only as long as necessary for the purposes described in this Privacy Policy, including:
+          </p>
+          <ul>
+            <li>To provide and maintain our platform</li>
+            <li>To process orders and payments</li>
+            <li>To comply with legal and regulatory requirements</li>
+            <li>To resolve disputes and enforce our Terms of Service</li>
+            <li>For accounting, tax, and audit purposes</li>
+          </ul>
+          <p>
+            The specific retention periods may vary depending on the type of information and applicable legal requirements. When the retention period expires, your personal information may be deleted or anonymized.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 10: Children's Privacy -->
+      <section id="childrens-privacy" class="policy-section">
+        <div class="section-header">
+          <h2>Children's Privacy</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen is not specifically intended for children under the age of 13. We do not knowingly collect personal information from children. If you are a parent or guardian and believe your child has provided us with personal information, please contact us. In such cases, we will delete the information as soon as practicable.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 11: Third-Party Links -->
+      <section id="third-party-links" class="policy-section">
+        <div class="section-header">
+          <h2>Third-Party Links</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            Our platform may contain links to third-party websites, applications, and services that are not owned or controlled by ShopZen. These third-party sites may have their own privacy policies and practices. We do not assume any responsibility for the content, privacy policies, or practices of any third-party sites. We encourage you to read the privacy policies of any third-party sites you visit.
+          </p>
+          <p>
+            This Privacy Policy applies only to information collected through our platform. Information collected by third-party services is governed by their own policies.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 12: Changes to This Privacy Policy -->
+      <section id="policy-updates" class="policy-section">
+        <div class="section-header">
+          <h2>Changes to This Privacy Policy</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            ShopZen may update this Privacy Policy from time to time when our platform functionality, business practices, or applicable legal requirements change. We will notify you of any material changes by:
+          </p>
+          <ul>
+            <li>Posting the new Privacy Policy on this page</li>
+            <li>Updating the "Last Updated" date above</li>
+            <li>Sending notifications to registered users where appropriate</li>
+          </ul>
+          <p>
+            You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when posted on this page.
+          </p>
+        </div>
+      </section>
+
+      <!-- Section 13: Contact Us -->
+      <section id="contact-us" class="policy-section">
+        <div class="section-header">
+          <h2>Contact Us</h2>
+        </div>
+        <div class="section-content">
+          <p>
+            If you have questions or concerns about this Privacy Policy or how your information is handled, please contact the ShopZen support team:
+          </p>
+          <p>
+            <strong>Email:</strong> support@shopzen.com
+          </p>
+          <p>
+            Please note: specific company email addresses should be configured according to your organization's setup. This is a general contact point for privacy-related inquiries.
+          </p>
+        </div>
+      </section>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+    >
+
+</body>
+</html>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="footer__logo">
+        <span>ShopZen</span>
+      </div>
+      <nav class="footer-nav">
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}">Store</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'terms' %}">Terms and Conditions</a></li>
+        </ul>
+      </nav>
+      <div class="footer-legal">
+        <a href="#">Revision History</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-copyright">
+        <p>&copy; 2026 ShopZen. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>

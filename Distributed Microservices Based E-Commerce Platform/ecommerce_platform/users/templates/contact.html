@@ -1,0 +1,213 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <link href="{% static 'css/contact.css' %}?v=5" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="{% url 'home' %}">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="brand__logo">
+        <span class="brand__name">ShopZen</span>
+      </a>
+      <nav class="main-nav">
+        <ul class="nav-links">
+          <li><a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+          <li><a href="{% url 'product_listing' %}" class="{% if request.resolver_match.url_name == 'product_listing' %}active{% endif %}">Products</a></li>
+          <li><a href="{% url 'about' %}" class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
+          <li><a href="{% url 'contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Contact</a></li>
+          <li><a href="{% url 'become_vendor' %}" class="{% if request.resolver_match.url_name == 'become_vendor' %}active{% endif %}">Become a Vendor</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="{% url 'login' %}" class="btn btn--ghost">Login</a>
+        <a href="{% url 'register' %}" class="btn btn--primary">Register</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="contact-main">
+
+    {% if messages %}
+      <div style="max-width:1080px;margin:0 auto;padding:1rem 1rem 0">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1>Contact Us</h1>
+        <p>We're here to help! Get in touch with the ShopZen team whenever you need assistance.</p>
+        <div class="hero-last-updated">Last Updated: 05 November 2026</div>
+      </div>
+      <div class="hero-image">
+        <div class="placeholder-image">
+          <span class="material-symbols-outlined" style="font-size: 80px; color: var(--primary);">contact_mail</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Information Section -->
+    <section class="contact-info-section">
+      <div class="container">
+        <div class="row">
+          <!-- Email Support -->
+          <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <span class="material-symbols-outlined text-primary" style="font-size: 1.5rem">email</span>
+                </div>
+                <h4 class="card-title">Email Support</h4>
+                <p class="card-text">
+                  <strong>Email:</strong> <a href="mailto:support@shopzen.com" class="text-primary">support@shopzen.com</a>
+                </p>
+                <p class="card-text small-text">
+                  Please include your order number and a brief description of your issue for faster assistance.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone Support -->
+          <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <span class="material-symbols-outlined text-primary" style="font-size: 1.5rem">phone</span>
+                </div>
+                <h4 class="card-title">Phone Support</h4>
+                <p class="card-text">
+                  <strong>Phone:</strong> <a href="tel:+1-800-SHOPZEN" class="text-primary">+1-800-SHOPZEN</a>
+                </p>
+                <p class="card-text small-text">
+                  Available during business hours for immediate assistance.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Business Address -->
+          <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                  <span class="material-symbols-outlined text-primary" style="font-size: 1.5rem">location_on</span>
+                </div>
+                <h4 class="card-title">Business Address</h4>
+                <p class="card-text">
+                  <strong>Address:</strong> ShopZen Inc., 123 Innovation Drive, San Francisco, CA 94105, USA
+                </p>
+                <p class="card-text small-text">
+                  For in-person visits, please schedule an appointment in advance.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section class="contact-form-section">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header py-3">
+                <h4 class="card-title">Send Us a Message</h4>
+              </div>
+              <div class="card-body p-4">
+                <form id="contactForm" method="POST" action="{% url 'contact' %}" novalidate>
+                  {% csrf_token %}
+                  <div class="row mb-3">
+                    <div class="col-md-6">
+                      <label for="fullName" class="form-label">Full Name <span class="text-danger">*</span></label>
+                      <input type="text" id="fullName" name="fullName" class="form-control" placeholder="Your full name" value="{{ form_data.fullName|default:'' }}" required>
+                      <div class="invalid-feedback">Please enter your full name.</div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                      <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" value="{{ form_data.email|default:'' }}" required>
+                      <div class="invalid-feedback">Please enter a valid email address.</div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" class="form-control" placeholder="+1-555-123-4567" value="{{ form_data.phone|default:'' }}">
+                    <div class="invalid-feedback">Please enter a valid phone number format.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                    <input type="text" id="subject" name="subject" class="form-control" placeholder="Subject of your message" value="{{ form_data.subject|default:'' }}" required>
+                    <div class="invalid-feedback">Please enter a subject.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
+                    <textarea id="message" name="message" class="form-control" rows="5" placeholder="Describe your issue or question..." required>{{ form_data.message|default:'' }}</textarea>
+                    <div class="invalid-feedback">Please enter a message.</div>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">Send Message</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Become a Vendor -->
+    <section class="vendor-cta-section">
+      <div class="vendor-cta">
+        <div class="vendor-cta__content">
+          <h2>Want to sell on ShopZen?</h2>
+          <p>Join our curated marketplace for clothing and fashion brands. Apply in a few minutes and our team will review your store.</p>
+        </div>
+        <a href="{% url 'become_vendor' %}" class="btn btn--primary btn--large">Become a Vendor</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="{% static 'image/shopzen-logo.jpeg' %}" alt="ShopZen logo" class="footer__logo">
+        <span>ShopZen</span>
+      </div>
+      <nav class="footer-nav">
+        <ul class="footer-links">
+          <li><a href="{% url 'home' %}">Store</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'contact' %}">Contact</a></li>
+          <li><a href="{% url 'become_vendor' %}">Become a Vendor</a></li>
+          <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'terms' %}">Terms and Conditions</a></li>
+        </ul>
+      </nav>
+      <div class="footer-legal">
+        <a href="#">Revision History</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-copyright">
+        <p>&copy; 2026 ShopZen. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

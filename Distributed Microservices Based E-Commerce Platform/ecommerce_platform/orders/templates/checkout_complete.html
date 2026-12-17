@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Placed – ShopZen</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f1f5ff;
+      --surface: #ffffff;
+      --line: #dce5f5;
+      --ink: #172b4d;
+      --muted: #64748b;
+      --primary: #2454e8;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #e8f0ff;
+      --success: #059669;
+      --success-soft: #e8f7ef;
+      --shadow: 0 8px 24px rgba(23, 43, 77, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .complete-card {
+      max-width: 560px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      text-align: center;
+    }
+    .complete-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      margin-bottom: 1.25rem;
+    }
+    .complete-icon .material-symbols-outlined { font-size: 2.25rem; }
+    h1 { font-size: 1.5rem; font-weight: 800; margin: 0 0 0.5rem; }
+    .lead { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.92rem; }
+    .order-summary {
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .order-summary table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .order-summary th,
+    .order-summary td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+    .order-summary th {
+      color: var(--muted);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: #f8fafc;
+    }
+    .order-summary tbody tr:last-child td { border-bottom: 0; }
+    .order-summary td:last-child,
+    .order-summary th:last-child { text-align: right; }
+    .order-summary tfoot td {
+      font-weight: 800;
+      color: var(--ink);
+      border-top: 1px dashed var(--line);
+      padding-top: 0.65rem;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.65rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn--primary { background: var(--primary); color: #fff; }
+    .btn--primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn--ghost { color: var(--muted); border-color: var(--line); }
+    .btn--ghost:hover { color: var(--ink); border-color: var(--primary); }
+  </style>
+</head>
+<body>
+  <main class="complete-card">
+    <div class="complete-icon">
+      <span class="material-symbols-outlined">check</span>
+    </div>
+    <h1>Order placed!</h1>
+    <p class="lead">
+      Thank you for shopping with ShopZen. Your order has been received and is now
+      <strong>Pending</strong> — our team will process it shortly.
+    </p>
+
+    {% if orders %}
+      <div class="order-summary">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>
+                  {{ order.product_name }}
+                  {% if order.about %}<br><small>{{ order.about }}</small>{% endif %}
+                </td>
+                <td>{{ order.quantity }}</td>
+                <td>₹{{ order.product_id.price|floatformat:2 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Total paid on delivery</td>
+              <td>₹{{ subtotal|floatformat:2 }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    {% endif %}
+
+    <div class="actions">
+      <a class="btn btn--primary" href="{% url 'product_listing' %}">
+        <span class="material-symbols-outlined">shopping_bag</span> Continue Shopping
+      </a>
+      <a class="btn btn--ghost" href="{% url 'order_tracking' %}">
+        <span class="material-symbols-outlined">local_shipping</span> Track your order
+      </a>
+      <a class="btn btn--ghost" href="{% url 'home' %}">Back to Home</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      try { window.localStorage.removeItem('shopzen_cart_v1'); } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

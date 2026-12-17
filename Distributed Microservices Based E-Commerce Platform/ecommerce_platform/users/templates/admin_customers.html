@@ -1,0 +1,39 @@
+{% extends 'admin_base.html' %}
+
+{% block content %}
+  <h1 class="page-title">Customers</h1>
+  <p class="page-subtitle">Buyer accounts registered on ShopZen.</p>
+
+  {% if search_query %}
+    <div class="search-results" role="status">
+      <div><div>Showing results for <strong>“{{ search_query }}”</strong></div></div>
+      <a class="clear-search" href="{% url 'admin_customers' %}">Clear search</a>
+    </div>
+  {% endif %}
+
+  <div class="card panel">
+    <div class="panel-header">
+      <div><h2>Customer accounts</h2><p>{% if search_query %}Customers matching your search{% else %}Newest registrations first{% endif %}</p></div>
+    </div>
+    <div class="panel-body table-scroll">
+      {% if recent_users %}
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Verified</th></tr></thead>
+          <tbody>
+            {% for user in recent_users %}
+              <tr>
+                <td>{{ user.firstname }} {{ user.lastname }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.mobile }}</td>
+                <td>{{ user.date_joined|date:"d M Y, H:i" }}</td>
+                <td>{% if user.is_verified %}<span class="badge">Verified</span>{% else %}<span class="badge badge-warning">Unverified</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state"><span class="material-symbols-outlined">group</span><strong>No customers found</strong><span>{% if search_query %}Try a different search.{% else %}Buyer accounts will appear here.{% endif %}</span></div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

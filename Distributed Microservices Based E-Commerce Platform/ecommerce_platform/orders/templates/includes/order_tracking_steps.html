@@ -1,0 +1,17 @@
+{% if status == 'Cancelled' %}
+  <div class="tracking-cancelled">
+    <span class="material-symbols-outlined">cancel</span>
+    This order was cancelled.
+  </div>
+{% elif steps %}
+  <div class="tracking-steps-wrap">
+    <ol class="tracking-steps">
+      {% for step in steps %}
+        <li class="tracking-step tracking-step--{{ step.state }}">
+          <span class="step-dot"></span>
+          <span class="step-label">{{ step.label }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+{% endif %}

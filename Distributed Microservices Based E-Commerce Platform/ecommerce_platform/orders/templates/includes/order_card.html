@@ -1,0 +1,39 @@
+<article class="tracking-card">
+  <div class="tracking-card__top">
+    <div>
+      <span class="order-number">Order #{{ order.order_id }}</span>
+      <span class="order-date">Placed {{ order.created_at|date:"d M Y, H:i" }}</span>
+    </div>
+    <span class="status-badge status-{{ order.order_status|lower|cut:' ' }}">{{ order.order_status }}</span>
+  </div>
+
+  <div class="tracking-card__body">
+    <div class="product-thumb">
+      {% if order.product_id.product_image %}
+        <img src="{{ order.product_id.product_image.url }}" alt="{{ order.product_name }}">
+      {% else %}
+        <span class="material-symbols-outlined">checkroom</span>
+      {% endif %}
+    </div>
+    <div class="product-info">
+      <h3>{{ order.product_name }}</h3>
+      <p>{{ order.product_id.brand|default:"ShopZen" }}</p>
+      <p>Qty {{ order.quantity }} &middot; ₹{{ order.product_id.price|floatformat:2 }}</p>
+      {% if order.about %}<p>{{ order.about }}</p>{% endif %}
+    </div>
+    <div class="tracking-card__meta">
+      {% if order.request_type %}
+        <span class="request-badge request-badge--{{ order.request_status|lower }}">{{ order.request_type }} {{ order.request_status }}</span>
+      {% endif %}
+      {% if order.cancel_reason %}
+        <span class="tracking-number">Reason: <strong>{{ order.cancel_reason }}</strong></span>
+      {% endif %}
+      {% if order.tracking_number %}
+        <span class="tracking-number">Tracking <strong>{{ order.tracking_number }}</strong></span>
+      {% endif %}
+      <a class="button" href="{% url 'order_detail' order.order_id %}">View tracking</a>
+    </div>
+  </div>
+
+  {% include "includes/order_tracking_steps.html" with steps=order.tracking_steps status=order.order_status %}
+</article>
